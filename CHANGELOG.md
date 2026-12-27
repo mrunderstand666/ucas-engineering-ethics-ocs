@@ -6,9 +6,11 @@
 - 主分支将程序、图标和题库集中到 [`ocs_bank/`](ocs_bank/)。在仓库根目录运行 `python -m ocs_bank` 启动窗口，运行 `python -m ocs_bank.bank_server --check` 检查题库。
 - 界面截图和发布验证记录移至 [`docs/`](docs/)。测试归入 [`tests/`](tests/)，新增内置题库定位和外部题库优先级测试。
 - Windows 构建入口移至 [`scripts/build.ps1`](scripts/build.ps1)，在项目根目录的 `dist/` 下只生成一个 EXE。详见[开发与测试](docs/development.md)和 [Windows 打包指南](docs/build.md)。
-- 主分支原创代码由 MIT 改用 [MITNC-1.0](LICENSE)。已发布的 [v1.1.0 和 v1.2.0](docs/usage.md#许可与反馈) 保留原有的 MIT 许可、目录结构和下载文件。
+- 主分支原创代码由 MIT 改用 [MITNC-1.0](LICENSE)。[v1.1.0](docs/usage.md#许可与反馈) 仍采用 MIT。
 
 ## v1.2.0 — 2026-12-27
+
+**发布后更新**　v1.2.0 原创代码改用 [MITNC-1.0](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.0/LICENSE)。标签指向更新后的源码，构建脚本只生成 EXE。已发布的 Windows 可执行文件保持不变。详见[许可说明](docs/usage.md#许可与反馈)。
 
 - 主窗口采用深蓝色桥梁工程蓝图，集中显示服务状态和启动、停止按钮。
 - 统计栏并排显示内置题目、章节测验、查询次数和命中次数。底部状态栏显示最近一次查询的时间与结果。
