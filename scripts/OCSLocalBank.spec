@@ -11,7 +11,7 @@ from PyInstaller.utils.win32.versioninfo import (
     VarFileInfo, VarStruct, VSVersionInfo,
 )
 
-root = Path(SPECPATH).resolve()
+root = Path(SPECPATH).resolve().parent
 package = root / 'ocs_bank'
 version = run_path(str(package / 'bank_server.py'))['VERSION']
 name = f'OCS-Local-Question-Bank-v{version}-windows-x64'

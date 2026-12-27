@@ -1,15 +1,19 @@
 param([string]$Python = 'python')
 $ErrorActionPreference = 'Stop'
-Push-Location $PSScriptRoot
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$buildPython = Join-Path $repoRoot '.venv-build\Scripts\python.exe'
+$requirements = Join-Path $PSScriptRoot 'requirements-build.txt'
+$spec = Join-Path $PSScriptRoot 'OCSLocalBank.spec'
+
+Push-Location -LiteralPath $repoRoot
 try {
-    if (-not (Test-Path -LiteralPath '.venv-build\Scripts\python.exe')) {
+    if (-not (Test-Path -LiteralPath $buildPython)) {
         & $Python -m venv .venv-build
         if ($LASTEXITCODE -ne 0) { throw 'Creating build environment failed.' }
     }
-    $buildPython = Join-Path $PSScriptRoot '.venv-build\Scripts\python.exe'
-    & $buildPython -m pip install -r requirements-build.txt
+    & $buildPython -m pip install -r $requirements
     if ($LASTEXITCODE -ne 0) { throw 'Installing build dependencies failed.' }
-    & $buildPython -m PyInstaller --noconfirm OCSLocalBank.spec
+    & $buildPython -m PyInstaller --noconfirm $spec
     if ($LASTEXITCODE -ne 0) { throw 'Building EXE failed.' }
 
     $version = & $buildPython -c 'from ocs_bank.bank_server import VERSION; print(VERSION)'
