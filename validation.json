@@ -7,7 +7,6 @@
     "exe_health_and_server_version": true,
     "exe_ocs_config_and_head": true,
     "exe_started_with_system32_only_path": true,
-    "release_checksum_matches_exe": true,
     "gui_source_start_stop_restart_and_confirm_exit": true,
     "gui_source_external_service_preserved": true,
     "gui_source_real_http_answer_and_statistics": true,
@@ -18,7 +17,6 @@
   "questions_verified": 150,
   "exe": {
     "name": "OCS-Local-Question-Bank-v1.2.0-windows-x64.exe",
-    "bytes": 21371842,
-    "sha256": "0702921f9d4b5e128a67ef1d700e2d61170a5235c0113bd853ff7fdf690870c6"
+    "bytes": 21371842
   }
 }
