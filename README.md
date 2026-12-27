@@ -8,9 +8,9 @@
 [sums]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/SHA256SUMS.txt
 [releases]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases
 
-[![主窗口显示服务状态、题库统计和 OCS 查询地址](screenshot.png)](screenshot-hd.png)
+[![主窗口显示服务状态、题库统计和 OCS 查询地址](docs/screenshots/main.png)](docs/screenshots/main-hd.png)
 
-[查看高清主窗口](screenshot-hd.png) · [查看配置与帮助窗口](screenshot-help.png)
+[查看高清主窗口](docs/screenshots/main-hd.png) · [查看配置与帮助窗口](docs/screenshots/help.png)
 
 ## 目录
 
@@ -38,7 +38,7 @@
 Get-FileHash .\OCS-Local-Question-Bank-v1.2.0-windows-x64.exe -Algorithm SHA256
 ```
 
-将输出的 `Hash` 与校验文件中同名 EXE 对应的值逐位比较，字母大小写不影响结果。此版本的 EXE 未做代码签名。文件大小、校验值和测试范围见[验证记录](validation.json)。
+将输出的 `Hash` 与校验文件中同名 EXE 对应的值逐位比较，字母大小写不影响结果。此版本的 EXE 未做代码签名。文件大小、校验值和测试范围见 [v1.2.0 发布验证记录](docs/validation/v1.2.0.json)。
 
 ## 界面功能
 
@@ -61,7 +61,7 @@ Get-FileHash .\OCS-Local-Question-Bank-v1.2.0-windows-x64.exe -Algorithm SHA256
 ### 第一次配置
 
 1. 启动本程序，确认显示“服务运行中”。
-2. 点击“复制 OCS 配置”。如需预览内容，打开右上角的[配置与帮助](screenshot-help.png)。
+2. 点击“复制 OCS 配置”。如需预览内容，打开右上角的[配置与帮助](docs/screenshots/help.png)。
 3. 在 OCS 面板进入“通用 → 全局设置 → 题库配置”（不同版本的名称可能略有不同）。
 4. 只有本题库时可粘贴完整数组。已有其他题库时，保留原配置，只将下面方括号内的对象追加到原数组中，用逗号分隔各个对象。
 5. 保存配置，按 OCS 页面提示完成对本机地址的访问授权，再执行连接检查。
