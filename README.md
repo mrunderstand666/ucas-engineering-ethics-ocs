@@ -1,12 +1,16 @@
-# 国科大工程伦理慕课OCS本地题库
+# 国科大工程伦理慕课 OCS 本地题库
 
-一个带中文界面的 Windows 本地题库服务。双击单个 EXE 后，OCS 可以通过本机 HTTP 接口查询内置答案。
+**v1.2.0 · Windows x64**　内置工程伦理（玉泉路）39 个章节测验、150 道题。双击 EXE 即可启动本地服务，供同一台电脑上的 OCS 查询，无需安装 Python。
 
-当前版本 **v1.1.0**，内置工程伦理（玉泉路）39 个章节测验、150 道题。适用于 Windows x64，下载后双击即可使用，无需安装 Python。
+**[下载 Windows 单文件版][exe]** · [SHA-256 校验文件][sums] · [所有版本][releases] · [更新记录](CHANGELOG.md)
 
-**[下载 Windows 单文件版](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/latest)** · **[版本说明](CHANGELOG.md)**
+[exe]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/OCS-Local-Question-Bank-v1.2.0-windows-x64.exe
+[sums]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/SHA256SUMS.txt
+[releases]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases
 
-[![程序实际界面高清截图](screenshot-hd.png)](screenshot-hd.png)
+[![主窗口显示服务状态、题库统计和 OCS 查询地址](screenshot.png)](screenshot-hd.png)
+
+[查看高清主窗口](screenshot-hd.png) · [查看配置与帮助窗口](screenshot-help.png)
 
 ## 目录
 
@@ -21,46 +25,45 @@
 
 ## 快速开始
 
-1. 在 [Releases](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases) 下载 `OCS-Local-Question-Bank-v1.1.0-windows-x64.exe`。
-2. 双击运行，等待服务启动。界面显示绿色的“服务运行中”后即可使用。
-3. 已配置过 `http://127.0.0.1:18651/search` 的 OCS 可继续使用；第一次使用时点击“复制 OCS 配置”，按下文添加。
-4. 使用 OCS 时保持程序运行，可以最小化。点击“停止服务”或确认退出会停止查询接口。
-
-软件为免安装单文件版，使用时保持 EXE 运行。首次启动可能需要等待片刻。
+1. 下载 [OCS-Local-Question-Bank-v1.2.0-windows-x64.exe][exe]。若[发布页][releases]尚未提供该版本，可直接[从源码运行](#从源码运行)。启动新版前请先退出旧版以释放端口。
+2. 双击 EXE，等主窗口显示“服务运行中”。点击“检测连接”可检查本机接口能否返回答案。
+3. **首次使用**请点击“复制 OCS 配置”，按[接入步骤](#第一次配置)添加题库。已配置过 `http://127.0.0.1:18651/search` 的用户可以沿用原配置。
+4. 使用时可以最小化窗口。点击“停止服务”或确认退出后，OCS 将无法继续查询这份题库。
 
 ### 文件校验
 
-Release 同时提供 `SHA256SUMS.txt`。在 PowerShell 中运行：
+下载同一版本的 [SHA256SUMS.txt][sums]，在 EXE 所在目录打开 PowerShell，运行以下命令。
 
 ```powershell
-Get-FileHash .\OCS-Local-Question-Bank-v1.1.0-windows-x64.exe -Algorithm SHA256
+Get-FileHash .\OCS-Local-Question-Bank-v1.2.0-windows-x64.exe -Algorithm SHA256
 ```
 
-将输出与校验文件对应行比较。v1.1.0 发布 EXE 为 12,878,854 字节。当前二进制未做代码签名。
+将输出的 `Hash` 与校验文件中同名 EXE 对应的值逐位比较，字母大小写不影响结果。此版本的 EXE 未做代码签名。文件大小、校验值和测试范围见[验证记录](validation.json)。
 
 ## 界面功能
 
-| 功能 | 行为 |
+| 位置或操作 | 功能 |
 | --- | --- |
-| 自动启动 | 打开窗口后加载内置题库并监听本机 18651 端口 |
-| 启动／停止服务 | 在同一窗口中控制服务，停止后可以重新启动 |
-| 复制 OCS 配置 | 将完整 JSON 配置复制到剪贴板 |
-| 检测连接 | 检查本地服务状态和题目查询是否可用 |
-| 查询统计 | 显示本次运行的请求数、命中数、最近查询时间与结果 |
-| 配置与帮助 | 展示配置内容和接入步骤 |
-| 退出提醒 | 提醒退出会停止查询，确认后释放服务端口 |
-| 端口占用提示 | 已有服务或端口冲突时给出提示，不结束其他进程 |
+| 顶部服务状态 | 启动程序后自动加载题库并监听本机 18651 端口。可以随时停止或重新启动服务 |
+| 统计栏 | 并排显示内置题目、章节测验、查询次数和命中次数 |
+| 查询地址右侧的复制图标 | 只复制 `http://127.0.0.1:18651/search`，方便单独核对或填写地址 |
+| 复制 OCS 配置 | 复制包含地址、请求参数和响应处理方式的完整 JSON 数组，供首次接入使用 |
+| 检测连接 | 检查本机服务状态，再发送一道测试题并核对答案 |
+| 右上角的“配置与帮助” | 查看接入步骤和完整的 JSON 配置 |
+| 底部状态栏 | 显示最近一次查询的时间与结果，以及当前程序版本 |
 
-查询统计在内存中保存，重启程序后归零。“检测连接”会计入查询次数。
+查询和命中次数只保存在内存中，退出程序后归零。连接检测发出的测试查询也计入统计。
+
+关闭运行中的服务窗口时，程序会请你确认是否退出。若启动时端口已被占用，程序会显示提示，不会关闭其他进程。
 
 ## 接入 OCS
 
 ### 第一次配置
 
 1. 启动本程序，确认显示“服务运行中”。
-2. 点击“复制 OCS 配置”。
+2. 点击“复制 OCS 配置”。如需预览内容，打开右上角的[配置与帮助](screenshot-help.png)。
 3. 在 OCS 面板进入“通用 → 全局设置 → 题库配置”（不同版本的名称可能略有不同）。
-4. 只有本题库时可粘贴完整数组；已有其他题库时，把下面的对象追加到原有数组中，保留其他配置，注意逗号和方括号。
+4. 只有本题库时可粘贴完整数组。已有其他题库时，保留原配置，只将下面方括号内的对象追加到原数组中，用逗号分隔各个对象。
 5. 保存配置，按 OCS 页面提示完成对本机地址的访问授权，再执行连接检查。
 
 ```json
@@ -175,22 +178,40 @@ with build_opener(ProxyHandler({})).open(
 
 ## 从源码运行
 
-源码运行需要 Python 3 及可用的 Tkinter / Tcl/Tk，运行依赖均来自 Python 标准库。
+### 图形界面
+
+以下命令以 Windows x64、Python 3.12 和 PowerShell 为例。Python 需包含 Tkinter 和 Tcl/Tk，`requirements.txt` 会安装界面所需的 `Pillow==12.3.0`。
 
 ```powershell
 git clone https://github.com/mrunderstand666/ucas-engineering-ethics-ocs.git
-cd ucas-engineering-ethics-ocs
-python gui.py
+Set-Location ucas-engineering-ethics-ocs
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe gui.py
 ```
 
-如使用源码启动纯命令行服务：
+### 命令行服务
+
+命令行服务只依赖 Python 标准库。运行前请先关闭占用同一端口的图形界面。
 
 ```powershell
+python bank_server.py --version
 python bank_server.py --check
 python bank_server.py --bank .\seed.json --port 18651
 ```
 
-GUI 默认使用随源码或 EXE 内置的 `seed.json`。`--bank`、`--port` 和 `--check` 属于命令行服务 `bank_server.py`，不是 GUI EXE 的参数。命令行版本在 Windows 可通过另一个终端运行 `python bank_server.py --stop --port 18651` 停止；GUI 服务请使用窗口按钮停止。
+图形界面使用随源码或 EXE 内置的 `seed.json`。以上命令行参数仅适用于 `bank_server.py`。在 Windows 上，可在另一个终端运行 `python bank_server.py --stop --port 18651` 停止命令行服务。图形界面请使用“停止服务”按钮。
+
+### 测试与打包
+
+在项目根目录执行以下命令。第一条运行 HTTP 和图形界面回归测试，第二条调用构建脚本生成 Windows 单文件版。
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -v
+.\build.ps1
+```
+
+`build.ps1` 在独立的 `.venv-build` 环境中安装构建依赖，将 EXE 和对应的 `SHA256SUMS.txt` 写入 `dist\`。自行构建的文件请使用同一次构建生成的校验值。
 
 ## 常见问题
 
