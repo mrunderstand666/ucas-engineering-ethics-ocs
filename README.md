@@ -1,10 +1,10 @@
 <h1 align="center">国科大工程伦理 · OCS 本地题库</h1>
 
 <p align="center">
-  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/latest"><img alt="最新正式版" src="https://img.shields.io/github/v/release/mrunderstand666/ucas-engineering-ethics-ocs?label=release&amp;labelColor=253654&amp;color=245BDB"></a>
-  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases" title="所有版本的发布附件累计下载次数，含 EXE 和校验文件"><img alt="发布附件累计下载量" src="https://img.shields.io/github/downloads/mrunderstand666/ucas-engineering-ethics-ocs/total?label=downloads&amp;labelColor=253654&amp;color=2857A0"></a>
-  <a href="#快速开始"><img alt="支持平台 Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-345A9B?labelColor=253654"></a>
-  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/github/license/mrunderstand666/ucas-engineering-ethics-ocs?label=license&amp;labelColor=253654&amp;color=536580"></a>
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/latest"><img alt="最新版本标签" src="https://flat.badgen.net/github/tag/mrunderstand666/ucas-engineering-ethics-ocs?color=245BDB&amp;labelColor=253654&amp;label=release"></a>
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases" title="发布附件累计下载次数，含 EXE 和校验文件"><img alt="发布附件累计下载量" src="https://flat.badgen.net/github/assets-dl/mrunderstand666/ucas-engineering-ethics-ocs/total?color=2857A0&amp;labelColor=253654"></a>
+  <a href="#快速开始"><img alt="支持平台 Windows x64" src="https://flat.badgen.net/badge/platform/Windows%20x64/345A9B?labelColor=253654"></a>
+  <a href="LICENSE"><img alt="MIT 许可证" src="https://flat.badgen.net/github/license/mrunderstand666/ucas-engineering-ethics-ocs?color=536580&amp;labelColor=253654"></a>
 </p>
 
 <p align="center">
