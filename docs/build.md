@@ -22,20 +22,8 @@
 
 [构建脚本](../scripts/build.ps1) 使用[构建依赖清单](../scripts/requirements-build.txt) 安装 PyInstaller 和[运行依赖](../requirements.txt)。[PyInstaller 配置](../scripts/OCSLocalBank.spec) 从 [`bank_server.py`](../ocs_bank/bank_server.py) 读取版本号，打包[桌面入口](../ocs_bank/__main__.py)、[题库](../ocs_bank/data/seed.json)、[图标和背景](../ocs_bank/assets/)。
 
-## 构建产物与校验
+## 运行打包后的程序
 
-构建结果位于仓库根目录的 `dist/`。以当前版本为例，会生成以下两个文件。
-
-| 文件 | 用途 |
-| --- | --- |
-| `OCS-Local-Question-Bank-v1.2.0-windows-x64.exe` | 可独立运行的 Windows 单文件版 |
-| `SHA256SUMS.txt` | 本次构建生成的 EXE 校验值 |
-
-```powershell
-Get-FileHash .\dist\OCS-Local-Question-Bank-v1.2.0-windows-x64.exe -Algorithm SHA256
-Get-Content .\dist\SHA256SUMS.txt
-```
-
-将 `Hash` 与同一批次校验文件里的值对照。自行打包的 EXE 可能与已发布的文件具有不同的哈希值。[v1.2.0 发布验证记录](validation/v1.2.0.json) 仅适用于发布页提供的原始文件。
+构建完成后，`dist/` 目录下会生成一个可独立运行的 EXE。以 v1.2.0 为例，文件名为 `OCS-Local-Question-Bank-v1.2.0-windows-x64.exe`。
 
 退出正在运行的题库程序，再双击新生成的 EXE。确认窗口能显示背景图、题目数量与打包的题库一致（默认 150 道），点击“检测连接”检查本机查询。
