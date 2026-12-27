@@ -2,9 +2,10 @@
 
 ## 未发布
 
+- [项目首页](README.md)集中展示下载、界面预览和快速开始。详细配置与常见问题见[使用指南](docs/usage.md)，接口参数和匹配规则见 [HTTP 接口](docs/api.md)。
 - 主分支将程序、图标和题库集中到 [`ocs_bank/`](ocs_bank/)。在仓库根目录运行 `python -m ocs_bank` 启动窗口，运行 `python -m ocs_bank.bank_server --check` 检查题库。
 - 界面截图和发布验证记录移至 [`docs/`](docs/)。测试归入 [`tests/`](tests/)，新增内置题库定位和外部题库优先级测试。
-- Windows 构建入口移至 [`scripts/build.ps1`](scripts/build.ps1)，打包输出仍在项目根目录的 `dist/`。详见[源码运行说明](README.md#从源码运行)和[测试与打包说明](README.md#测试与打包)。
+- Windows 构建入口移至 [`scripts/build.ps1`](scripts/build.ps1)，打包输出仍在项目根目录的 `dist/`。详见[开发与测试](docs/development.md)和 [Windows 打包指南](docs/build.md)。
 - 已发布的 v1.1.0 和 v1.2.0 保留原目录结构及下载文件。
 
 ## v1.2.0 — 2026-12-27
