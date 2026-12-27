@@ -2,10 +2,9 @@
 
 **v1.2.0 · Windows x64**　内置工程伦理（玉泉路）39 个章节测验、150 道题。双击 EXE 即可启动本地服务，供同一台电脑上的 OCS 查询，无需安装 Python。
 
-**[下载 Windows 单文件版][exe]** · [SHA-256 校验文件][sums] · [所有版本][releases] · [更新记录](CHANGELOG.md)
+**[下载 Windows 单文件版][exe]** · [所有版本][releases] · [更新记录](CHANGELOG.md)
 
 [exe]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/OCS-Local-Question-Bank-v1.2.0-windows-x64.exe
-[sums]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/SHA256SUMS.txt
 [releases]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases
 
 [![主窗口显示服务状态、题库统计和 OCS 查询地址](screenshot.png)](screenshot-hd.png)
@@ -30,15 +29,7 @@
 3. **首次使用**请点击“复制 OCS 配置”，按[接入步骤](#第一次配置)添加题库。已配置过 `http://127.0.0.1:18651/search` 的用户可以沿用原配置。
 4. 使用时可以最小化窗口。点击“停止服务”或确认退出后，OCS 将无法继续查询这份题库。
 
-### 文件校验
-
-下载同一版本的 [SHA256SUMS.txt][sums]，在 EXE 所在目录打开 PowerShell，运行以下命令。
-
-```powershell
-Get-FileHash .\OCS-Local-Question-Bank-v1.2.0-windows-x64.exe -Algorithm SHA256
-```
-
-将输出的 `Hash` 与校验文件中同名 EXE 对应的值逐位比较，字母大小写不影响结果。此版本的 EXE 未做代码签名。文件大小、校验值和测试范围见[验证记录](validation.json)。
+此版本的 EXE 未做代码签名。文件大小和测试范围见[验证记录](validation.json)。
 
 ## 界面功能
 
@@ -211,7 +202,7 @@ python bank_server.py --bank .\seed.json --port 18651
 .\build.ps1
 ```
 
-`build.ps1` 在独立的 `.venv-build` 环境中安装构建依赖，将 EXE 和对应的 `SHA256SUMS.txt` 写入 `dist\`。自行构建的文件请使用同一次构建生成的校验值。
+`build.ps1` 在独立的 `.venv-build` 环境中安装构建依赖，将单文件版 EXE 写入 `dist/`。
 
 ## 常见问题
 
@@ -245,6 +236,8 @@ python bank_server.py --bank .\seed.json --port 18651
 
 ## 许可与反馈
 
-本仓库原创程序代码按 [MIT License](LICENSE) 开源。该许可不授予第三方课程材料、题目文本或 OCS 自身的知识产权；数据使用及再分发应遵守其原有权利和使用条件。本项目是独立的本地服务，与 OCS 官方及课程平台无隶属关系。
+本版原创程序代码采用 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE)。此前按 MIT 许可证取得的副本保留原授权。
+
+许可范围不涵盖第三方课程材料、题目文本或 OCS。数据使用及再分发应遵守各自的权利和使用条件。本项目是独立的本地服务，与 OCS 官方及课程平台无隶属关系。
 
 问题反馈时请提供软件版本、界面提示和脱敏后的请求示例；不要上传 Cookie、课程登录链接、账号口令或其他题库的密钥。
