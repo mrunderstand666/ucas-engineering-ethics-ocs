@@ -101,9 +101,9 @@
 
 ## 许可与反馈
 
-主分支的原创程序代码采用 [MITNC-1.0（MIT + NO CLAUDE）](../LICENSE)。第 2 条将 Anthropic 及条款所列的相关方排除在授权范围外。再分发时须保留版权声明、许可声明和第 2 条的限制。
+主分支和 [v1.2.0](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.0/LICENSE) 的原创程序代码采用 [MITNC-1.0（MIT + NO CLAUDE）](../LICENSE)。第 2 条将 Anthropic 及条款所列的相关方排除在授权范围外。再分发时须保留版权声明、许可声明和第 2 条的限制。
 
-已发布的 [v1.1.0](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.1.0/LICENSE) 和 [v1.2.0](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.0/LICENSE) 的原创程序代码仍采用 MIT 许可证。
+[v1.1.0](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.1.0/LICENSE) 的原创程序代码仍采用 MIT。此前按 [MIT 许可证](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/43acd9b6107a13ec9618b5f09b79a962c91867dc/LICENSE) 取得的 v1.2.0 副本保留原授权。
 
 课程材料、题目文本和 OCS 本身的使用及再分发应遵守各自的权利和使用条件。本项目与 OCS 及课程平台无隶属关系。
 
