@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="222" height="44" viewBox="0 0 222 44" role="img" aria-labelledby="title">
+  <title id="title">下载 Windows x64 单文件版</title>
+  <rect width="222" height="44" rx="8" fill="#104EE1"/>
+  <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M29 13v12m-5-5 5 5 5-5M21 25v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>
+    <path d="M162 12v20" stroke-width="1" opacity=".35"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-weight="600">
+    <text x="99" y="27.5" font-size="15">下载 Windows 版</text>
+    <text x="191" y="27" font-size="14">x64</text>
+  </g>
+</svg>
