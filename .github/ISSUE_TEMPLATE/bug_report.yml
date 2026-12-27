@@ -1,0 +1,59 @@
+name: 程序错误反馈
+description: 报告启动失败、界面显示异常、服务连接或 OCS 接入问题。
+title: "[故障] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先查看[常见问题](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/main/docs/usage.md#常见问题)，并搜索[已有反馈](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/issues?q=is%3Aissue)。
+        只有某道题出错时，请用[题目与答案纠错](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/issues/new?template=question_error.yml)。
+
+        **这里的内容会公开。** 请遮盖姓名、学号和本机用户名，删去 Cookie、登录链接及其他题库的密钥。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 出问题的环节
+      options:
+        - 程序启动或退出
+        - 界面显示或窗口操作
+        - 本地服务或端口
+        - OCS 配置或连接
+        - 多道题的搜索与匹配
+        - 源码运行或 Windows 打包
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 题库版本与运行环境
+      description: 版本号见主窗口底部或 EXE 文件名。涉及 OCS 时请补充浏览器和 OCS 版本。
+      placeholder: "例如 v1.2.0，Windows 11 x64，单文件版"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 如何复现
+      description: 从打开程序开始，按顺序写出触发问题的最少步骤。
+      placeholder: |
+        1. 启动题库，等待窗口显示“服务运行中”。
+        2. 点击“检测连接”。
+        3. 在 OCS 中发起一次查询。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 请提供具体提示。遇到连接问题时，分别说明“检测连接”和 OCS 查询的结果。可以附上脱敏截图。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+      placeholder: 你希望在哪一步看到什么结果？
+    validations:
+      required: true
