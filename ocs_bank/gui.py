@@ -4,7 +4,6 @@ import queue
 import sys
 import threading
 import time
-from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox, ttk
 from urllib.parse import urlencode
@@ -12,9 +11,9 @@ from urllib.request import ProxyHandler, build_opener
 
 from PIL import Image, ImageTk
 
-from bank_server import Bank, DEFAULT_PORT, SERVICE, VERSION, make_server, ocs_config, probe
-from ui import ASSETS, BG, BLUE, ERROR, FIELD, INK, LINE, MUTED, NAVY, WHITE
-from ui import Action, Panel, Theme, icon, surface
+from .bank_server import BUNDLED_BANK, Bank, DEFAULT_PORT, SERVICE, VERSION, make_server, ocs_config, probe
+from .ui import ASSETS, BG, BLUE, ERROR, FIELD, INK, LINE, MUTED, NAVY, WHITE
+from .ui import Action, Panel, Theme, icon, surface
 
 
 TITLE = "OCS 本地题库"
@@ -40,7 +39,7 @@ class ActivityBank(Bank):
 class App:
     def __init__(self, root, port=DEFAULT_PORT):
         self.root, self.port = root, port
-        self.bank = ActivityBank(Path(__file__).resolve().with_name("seed.json"))
+        self.bank = ActivityBank(BUNDLED_BANK)
         self.server = self.thread = None
         self.state = "stopped"
         self.busy = self.closed = False

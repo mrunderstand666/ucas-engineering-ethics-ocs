@@ -11,10 +11,11 @@ from PyInstaller.utils.win32.versioninfo import (
     VarFileInfo, VarStruct, VSVersionInfo,
 )
 
-root = Path(SPECPATH)
-version = run_path(str(root / 'bank_server.py'))['VERSION']
+root = Path(SPECPATH).resolve()
+package = root / 'ocs_bank'
+version = run_path(str(package / 'bank_server.py'))['VERSION']
 name = f'OCS-Local-Question-Bank-v{version}-windows-x64'
-icon = str(root / 'assets' / 'app.ico')
+icon = str(package / 'assets' / 'app.ico')
 win_version = tuple(map(int, version.split('.'))) + (0,)
 version_info = VSVersionInfo(
     ffi=FixedFileInfo(filevers=win_version, prodvers=win_version),
@@ -31,11 +32,11 @@ version_info = VSVersionInfo(
 )
 
 a = Analysis(
-    [str(root / 'gui.py')], pathex=[str(root)], binaries=[],
+    [str(package / '__main__.py')], pathex=[str(root)], binaries=[],
     datas=[
-        (str(root / 'seed.json'), '.'),
-        (str(root / 'assets' / 'bridge.png'), 'assets'),
-        (icon, 'assets'),
+        (str(package / 'data' / 'seed.json'), 'ocs_bank/data'),
+        (str(package / 'assets' / 'bridge.png'), 'ocs_bank/assets'),
+        (icon, 'ocs_bank/assets'),
     ], hiddenimports=[],
     hookspath=[], hooksconfig={}, runtime_hooks=[], excludes=[],
     noarchive=False, optimize=0,

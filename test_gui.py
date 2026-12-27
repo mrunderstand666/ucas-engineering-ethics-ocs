@@ -4,18 +4,17 @@ import socket
 import threading
 import time
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 from urllib.request import ProxyHandler, build_opener
 
-from bank_server import Bank, SERVICE, VERSION, make_server, ocs_config, probe
+from ocs_bank.bank_server import BUNDLED_BANK, Bank, SERVICE, VERSION, make_server, ocs_config, probe
 
 try:
     import tkinter as tk
 except ImportError:
     tk = None
 else:
-    from gui import App
+    from ocs_bank.gui import App
 
 
 @unittest.skipIf(tk is None, "Tkinter is not installed")
@@ -100,7 +99,7 @@ class AppTests(unittest.TestCase):
 
     def test_confirm_or_cancel_exit(self):
         app = self.launch()
-        with patch("gui.messagebox.askyesno", side_effect=[False, True]):
+        with patch("ocs_bank.gui.messagebox.askyesno", side_effect=[False, True]):
             app.close()
             self.assertEqual(probe(app.port)["service"], SERVICE)
             app.close()
@@ -108,7 +107,7 @@ class AppTests(unittest.TestCase):
         self.assertIsNone(app.server)
 
     def test_close_does_not_stop_another_instance(self):
-        other = make_server(Bank(Path(__file__).with_name("seed.json")), 0)
+        other = make_server(Bank(BUNDLED_BANK), 0)
         self.addCleanup(other.server_close)
         threading.Thread(target=other.serve_forever, daemon=True).start()
         self.addCleanup(other.shutdown)

@@ -9,13 +9,13 @@ import unittest
 from urllib.parse import urlencode
 from urllib.request import ProxyHandler, build_opener
 
-from bank_server import Bank, make_server, ocs_config
+from ocs_bank.bank_server import BUNDLED_BANK, Bank, make_server, ocs_config
 
 
 class BankTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.bank = Bank(Path(__file__).with_name('seed.json'))
+        cls.bank = Bank(BUNDLED_BANK)
         cls.server = make_server(cls.bank, 0)
         cls.port = cls.server.server_port
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)

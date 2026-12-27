@@ -14,6 +14,8 @@ from urllib.request import ProxyHandler, build_opener
 VERSION = "1.2.0"
 SERVICE = "ucas-ethics-personal-bank"
 DEFAULT_PORT = 18651
+PACKAGE_DIR = Path(__file__).resolve().parent
+BUNDLED_BANK = PACKAGE_DIR / "data" / "seed.json"
 
 
 def normalize(value):
@@ -168,11 +170,12 @@ def make_server(bank, port):
 def resolve_bank(explicit=None):
     if explicit:
         return Path(explicit).resolve()
-    folder = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent.parent
+    # Keep the original CLI override one directory above the repository.
+    folder = Path(sys.executable).parent if getattr(sys, "frozen", False) else PACKAGE_DIR.parent.parent
     external = folder / "题库.json"
     if external.exists():
         return external
-    return Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "seed.json"
+    return BUNDLED_BANK
 
 
 def probe(port):
@@ -270,7 +273,7 @@ def main():
         except OSError:
             server.server_close()
             raise
-    stop_hint = (f"也可以在另一个终端运行 python bank_server.py --stop --port {args.port}。\n"
+    stop_hint = (f"也可以在项目根目录的另一个终端运行 python -m ocs_bank.bank_server --stop --port {args.port}。\n"
                  if stop_handle else "")
     print(f"OCS 本地题库服务  v{VERSION}\n"
           f"{'=' * 48}\n"
