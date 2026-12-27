@@ -1,10 +1,10 @@
 # 使用指南
 
-[项目首页](../README.md) · [下载 Windows x64 版][exe] · [文件校验](#文件校验) · [常见问题](#常见问题)
+[项目首页](../README.md) · [下载 Windows x64 版][exe] · [常见问题](#常见问题)
 
 ## 启动与连接
 
-1. 先退出旧版，再双击下载的 EXE。当前提供 Windows x64 单文件版，无需安装 Python。
+1. 先退出旧版，再双击下载的 EXE。Windows x64 单文件版无需安装 Python。v1.2.0 的 EXE 未做代码签名。
 2. 等待[主窗口](screenshots/main-hd.png)显示“服务运行中”，点击“检测连接”。程序会检查本机服务并查询一道测试题。
 3. 首次使用时，按下方步骤接入 OCS。已配置 `http://127.0.0.1:18651/search` 的用户可继续使用原配置。
 
@@ -69,16 +69,6 @@
 
 使用期间可最小化主窗口。题库负责按题干查询，网页上的题目识别、选项匹配与填写由 OCS 处理。请按需设置 OCS 的提交行为，保存或提交前核对答案。
 
-## 文件校验
-
-下载同一版本的 [SHA256SUMS.txt][sums]，在 EXE 所在目录打开 PowerShell，运行以下命令。
-
-```powershell
-Get-FileHash .\OCS-Local-Question-Bank-v1.2.0-windows-x64.exe -Algorithm SHA256
-```
-
-将输出的 `Hash` 与校验文件中同名 EXE 对应的值逐位比较，字母大小写不影响结果。此版本的 EXE 未做代码签名。文件大小、校验值和测试范围见 [v1.2.0 发布验证记录](validation/v1.2.0.json)。
-
 ## 常见问题
 
 ### OCS 提示连接失败
@@ -120,4 +110,3 @@ Get-FileHash .\OCS-Local-Question-Bank-v1.2.0-windows-x64.exe -Algorithm SHA256
 [反馈问题](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/issues)时，请提供软件版本、界面提示和脱敏后的复现步骤。请勿上传 Cookie、课程登录链接、账号口令或其他题库的密钥。
 
 [exe]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/OCS-Local-Question-Bank-v1.2.0-windows-x64.exe
-[sums]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/SHA256SUMS.txt
