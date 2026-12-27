@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/latest"><img alt="最新版本标签" src="https://flat.badgen.net/github/tag/mrunderstand666/ucas-engineering-ethics-ocs?color=245BDB&amp;labelColor=253654&amp;label=release"></a>
-  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases" title="发布附件累计下载次数，含 EXE 和校验文件"><img alt="发布附件累计下载量" src="https://flat.badgen.net/github/assets-dl/mrunderstand666/ucas-engineering-ethics-ocs/total?color=2857A0&amp;labelColor=253654"></a>
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases" title="所有版本的发布附件累计下载次数"><img alt="发布附件累计下载量" src="https://flat.badgen.net/github/assets-dl/mrunderstand666/ucas-engineering-ethics-ocs/total?color=2857A0&amp;labelColor=253654"></a>
   <a href="#快速开始"><img alt="支持平台 Windows x64" src="https://flat.badgen.net/badge/platform/Windows%20x64/345A9B?labelColor=253654"></a>
   <a href="LICENSE" title="主分支原创代码 · MIT + NO CLAUDE"><img alt="MITNC-1.0 许可证" src="https://flat.badgen.net/badge/license/MITNC-1.0/536580?labelColor=253654"></a>
 </p>
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/SHA256SUMS.txt">SHA-256 校验文件</a>　·　<a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases">所有版本</a>　·　<a href="CHANGELOG.md">更新记录</a>
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases">所有版本</a>　·　<a href="CHANGELOG.md">更新记录</a>
 </p>
 
 <p align="center">
