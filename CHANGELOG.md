@@ -1,5 +1,12 @@
 # 更新记录
 
+## 未发布
+
+- 主分支将程序、图标和题库集中到 [`ocs_bank/`](ocs_bank/)。在仓库根目录运行 `python -m ocs_bank` 启动窗口，运行 `python -m ocs_bank.bank_server --check` 检查题库。
+- 界面截图和发布验证记录移至 [`docs/`](docs/)。测试归入 [`tests/`](tests/)，新增内置题库定位和外部题库优先级测试。
+- Windows 构建入口移至 [`scripts/build.ps1`](scripts/build.ps1)，打包输出仍在项目根目录的 `dist/`。详见[源码运行说明](README.md#从源码运行)和[测试与打包说明](README.md#测试与打包)。
+- 已发布的 v1.1.0 和 v1.2.0 保留原目录结构及下载文件。
+
 ## v1.2.0 — 2026-12-27
 
 - 主窗口采用深蓝色桥梁工程蓝图，集中显示服务状态和启动、停止按钮。
