@@ -6,7 +6,7 @@
 - 主分支将程序、图标和题库集中到 [`ocs_bank/`](ocs_bank/)。在仓库根目录运行 `python -m ocs_bank` 启动窗口，运行 `python -m ocs_bank.bank_server --check` 检查题库。
 - 界面截图和发布验证记录移至 [`docs/`](docs/)。测试归入 [`tests/`](tests/)，新增内置题库定位和外部题库优先级测试。
 - Windows 构建入口移至 [`scripts/build.ps1`](scripts/build.ps1)，打包输出仍在项目根目录的 `dist/`。详见[开发与测试](docs/development.md)和 [Windows 打包指南](docs/build.md)。
-- 已发布的 v1.1.0 和 v1.2.0 保留原目录结构及下载文件。
+- 主分支原创代码由 MIT 改用 [MITNC-1.0](LICENSE)。已发布的 [v1.1.0 和 v1.2.0](docs/usage.md#许可与反馈) 保留原有的 MIT 许可、目录结构和下载文件。
 
 ## v1.2.0 — 2026-12-27
 
