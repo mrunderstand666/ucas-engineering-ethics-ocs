@@ -5,7 +5,7 @@
 - [项目首页](README.md)集中展示下载、界面预览和快速开始。详细配置与常见问题见[使用指南](docs/usage.md)，接口参数和匹配规则见 [HTTP 接口](docs/api.md)。
 - 主分支将程序、图标和题库集中到 [`ocs_bank/`](ocs_bank/)。在仓库根目录运行 `python -m ocs_bank` 启动窗口，运行 `python -m ocs_bank.bank_server --check` 检查题库。
 - 界面截图和发布验证记录移至 [`docs/`](docs/)。测试归入 [`tests/`](tests/)，新增内置题库定位和外部题库优先级测试。
-- Windows 构建入口移至 [`scripts/build.ps1`](scripts/build.ps1)，打包输出仍在项目根目录的 `dist/`。详见[开发与测试](docs/development.md)和 [Windows 打包指南](docs/build.md)。
+- Windows 构建入口移至 [`scripts/build.ps1`](scripts/build.ps1)，在项目根目录的 `dist/` 下只生成一个 EXE。详见[开发与测试](docs/development.md)和 [Windows 打包指南](docs/build.md)。
 - 主分支原创代码由 MIT 改用 [MITNC-1.0](LICENSE)。已发布的 [v1.1.0 和 v1.2.0](docs/usage.md#许可与反馈) 保留原有的 MIT 许可、目录结构和下载文件。
 
 ## v1.2.0 — 2026-12-27
@@ -15,7 +15,7 @@
 - 查询地址右侧新增复制图标，可单独复制地址。“复制 OCS 配置”仍会复制完整的 JSON 数组。
 - “配置与帮助”移至右上角，集中展示接入步骤和配置内容。
 - 沿用 `http://127.0.0.1:18651/search`、原有 OCS 配置和匹配规则。题库仍含 39 个章节测验、150 道题。
-- 窗口、HTTP 服务和 Windows EXE 文件属性统一显示版本号。构建脚本同时生成单文件版和 `SHA256SUMS.txt`。
+- 窗口、HTTP 服务和 Windows EXE 文件属性统一显示版本号。
 - 图形界面源码新增 Pillow 依赖和 Tkinter 回归测试。命令行服务继续使用 Python 标准库。
 - 命令行服务新增 `--version` 参数，并修正停止服务说明。
 - Windows x64 下通过 12 项回归测试，并通过打包后的 EXE 逐题核对 150 道题的返回结果。复制操作在测试中使用模拟剪贴板，未覆盖浏览器端 OCS 的完整课程页面流程。详见 [v1.2.0 发布验证记录](docs/validation/v1.2.0.json)。
