@@ -19,13 +19,15 @@
 - [接入 OCS](#接入-ocs)
 - [题库内容与匹配规则](#题库内容与匹配规则)
 - [HTTP 接口](#http-接口)
+- [项目结构](#项目结构)
 - [从源码运行](#从源码运行)
+- [测试与打包](#测试与打包)
 - [常见问题](#常见问题)
 - [许可与反馈](#许可与反馈)
 
 ## 快速开始
 
-1. 下载 [OCS-Local-Question-Bank-v1.2.0-windows-x64.exe][exe]。若[发布页][releases]尚未提供该版本，可直接[从源码运行](#从源码运行)。启动新版前请先退出旧版以释放端口。
+1. 下载 [OCS-Local-Question-Bank-v1.2.0-windows-x64.exe][exe]。启动新版前请先退出旧版以释放端口。
 2. 双击 EXE，等主窗口显示“服务运行中”。点击“检测连接”可检查本机接口能否返回答案。
 3. **首次使用**请点击“复制 OCS 配置”，按[接入步骤](#第一次配置)添加题库。已配置过 `http://127.0.0.1:18651/search` 的用户可以沿用原配置。
 4. 使用时可以最小化窗口。点击“停止服务”或确认退出后，OCS 将无法继续查询这份题库。
@@ -108,7 +110,7 @@ OCS 必须与本 EXE 运行在同一台电脑上；另一台电脑访问自己�
 | 填空题 | 26 | `completion` |
 | 合计 | **150** | |
 
-题库数据保存在 `seed.json`，包含题目、选项、答案和章节信息。题库为个人整理资料，供学习参考，使用时请结合课程内容核对。
+内置题库 [`ocs_bank/data/seed.json`](ocs_bank/data/seed.json) 包含题目、选项、答案和章节信息。题库为个人整理资料，供学习参考，使用时请结合课程内容核对。
 
 匹配策略：
 
@@ -176,42 +178,68 @@ with build_opener(ProxyHandler({})).open(
 
 无匹配或题干歧义时，返回 `code: 0` 和空的 `results`，不会凭空生成答案。
 
+## 项目结构
+
+| 位置 | 内容 |
+| --- | --- |
+| [`ocs_bank/`](ocs_bank/) | 桌面入口、窗口与控件、HTTP 服务 |
+| [`ocs_bank/data/`](ocs_bank/data/) | 内置题库 |
+| [`ocs_bank/assets/`](ocs_bank/assets/) | Windows 应用图标和主窗口背景 |
+| [`docs/screenshots/`](docs/screenshots/) | 主窗口预览、高清截图和配置帮助截图 |
+| [`docs/validation/`](docs/validation/) | 按版本归档的发布验证记录 |
+| [`scripts/`](scripts/) | Windows 构建脚本、PyInstaller 配置和构建依赖 |
+| [`tests/`](tests/) | HTTP 接口、题库路径与窗口回归测试 |
+
 ## 从源码运行
 
-### 图形界面
-
-以下命令以 Windows x64、Python 3.12 和 PowerShell 为例。Python 需包含 Tkinter 和 Tcl/Tk，`requirements.txt` 会安装界面所需的 `Pillow==12.3.0`。
+以下命令适用于 `main` 分支，以 Windows x64、Python 3.12 和 PowerShell 为例。若使用发布页的源码压缩包，请按对应版本的说明操作，见 [v1.2.0 使用说明](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.0/README.md#从源码运行)。
 
 ```powershell
 git clone https://github.com/mrunderstand666/ucas-engineering-ethics-ocs.git
 Set-Location ucas-engineering-ethics-ocs
+```
+
+后续命令均在项目根目录执行。图形界面和命令行服务任选其一，默认使用同一个端口。
+
+### 图形界面
+
+Python 需包含 Tkinter 和 Tcl/Tk。首次运行时创建虚拟环境，按 [`requirements.txt`](requirements.txt) 安装 Pillow。
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe gui.py
+.\.venv\Scripts\python.exe -m ocs_bank
 ```
 
 ### 命令行服务
 
-命令行服务只依赖 Python 标准库。运行前请先关闭占用同一端口的图形界面。
+命令行服务只依赖 Python 标准库。以下命令依次显示版本、检查题库、使用内置题库启动服务。
 
 ```powershell
-python bank_server.py --version
-python bank_server.py --check
-python bank_server.py --bank .\seed.json --port 18651
+python -m ocs_bank.bank_server --version
+python -m ocs_bank.bank_server --check --bank .\ocs_bank\data\seed.json
+python -m ocs_bank.bank_server --bank .\ocs_bank\data\seed.json --port 18651
 ```
 
-图形界面使用随源码或 EXE 内置的 `seed.json`。以上命令行参数仅适用于 `bank_server.py`。在 Windows 上，可在另一个终端运行 `python bank_server.py --stop --port 18651` 停止命令行服务。图形界面请使用“停止服务”按钮。
+通过 `--bank` 可以指定其他 JSON 题库。省略时，命令行服务沿用旧版规则，优先读取项目根目录上一级的 `题库.json`，找不到时使用内置题库。图形界面始终使用内置题库。
 
-### 测试与打包
+按 Ctrl+C 可停止命令行服务。在 Windows 上，也可在另一个终端进入项目根目录，运行 `python -m ocs_bank.bank_server --stop --port 18651`。图形界面请使用“停止服务”按钮。
 
-在项目根目录执行以下命令。第一条运行 HTTP 和图形界面回归测试，第二条调用构建脚本生成 Windows 单文件版。
+## 测试与打包
+
+安装上面的图形界面依赖后，运行全部回归测试。窗口测试需要可用的桌面环境。
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -v
-.\build.ps1
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-`build.ps1` 在独立的 `.venv-build` 环境中安装构建依赖，将 EXE 和对应的 `SHA256SUMS.txt` 写入 `dist\`。自行构建的文件请使用同一次构建生成的校验值。
+使用 Windows x64 Python 构建单文件版。
+
+```powershell
+.\scripts\build.ps1
+```
+
+[`scripts/build.ps1`](scripts/build.ps1) 在项目根目录创建独立的 `.venv-build` 环境，按 [构建依赖清单](scripts/requirements-build.txt) 安装依赖，再用 [PyInstaller 配置](scripts/OCSLocalBank.spec) 打包应用与资源。生成的 EXE 和 `SHA256SUMS.txt` 位于根目录的 `dist\` 中。自行构建时请使用本次生成的校验值。
 
 ## 常见问题
 
@@ -233,7 +261,7 @@ python bank_server.py --bank .\seed.json --port 18651
 
 ### 能直接在 EXE 旁边放一个题库文件来更新吗？
 
-当前 GUI 版本始终读取内置数据，不会自动读取旁边的 JSON。修改源码中的 `seed.json` 并重新打包，或者用命令行服务的 `--bank` 指定外部文件。
+图形界面始终读取内置数据。要更新 EXE 中的题库，请修改 [`ocs_bank/data/seed.json`](ocs_bank/data/seed.json) 并[重新打包](#测试与打包)。也可以使用[命令行服务](#命令行服务)，通过 `--bank` 指定外部文件。
 
 ### 关闭窗口后为什么不能查询？
 
