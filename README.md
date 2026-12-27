@@ -1,27 +1,40 @@
-# 国科大工程伦理慕课 OCS 本地题库
+<h1 align="center">国科大工程伦理 · OCS 本地题库</h1>
 
-为 OCS 提供《工程伦理（玉泉路）》本地题库查询，涵盖 **39 个章节测验、150 道题**。Windows 版双击即可运行，无需安装 Python。
+<p align="center">
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/latest"><img alt="最新正式版" src="https://img.shields.io/github/v/release/mrunderstand666/ucas-engineering-ethics-ocs?label=release&amp;labelColor=253654&amp;color=245BDB"></a>
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases" title="所有版本的发布附件累计下载次数，含 EXE 和校验文件"><img alt="发布附件累计下载量" src="https://img.shields.io/github/downloads/mrunderstand666/ucas-engineering-ethics-ocs/total?label=downloads&amp;labelColor=253654&amp;color=2857A0"></a>
+  <a href="#快速开始"><img alt="支持平台 Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-345A9B?labelColor=253654"></a>
+  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/github/license/mrunderstand666/ucas-engineering-ethics-ocs?label=license&amp;labelColor=253654&amp;color=536580"></a>
+</p>
 
-**[下载 Windows x64 单文件版 · v1.2.0][exe]** · [SHA-256 校验文件][sums] · [所有版本][releases]
+<p align="center">
+  为《工程伦理（玉泉路）》慕课提供本地查询，涵盖 <strong>39 个章节测验</strong>、<strong>150 道题</strong>。<br>
+  Windows 单文件版，双击运行，无需安装 Python。
+</p>
 
-[![主窗口显示服务状态、题库统计和 OCS 查询地址](docs/screenshots/main.png)](docs/screenshots/main-hd.png)
+<p align="center">
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/OCS-Local-Question-Bank-v1.2.0-windows-x64.exe"><img src="docs/assets/download-windows.svg" width="222" alt="下载 Windows x64 单文件版 v1.2.0"></a>
+</p>
 
-[查看高清主窗口](docs/screenshots/main-hd.png) · [查看配置与帮助窗口](docs/screenshots/help.png)
+<p align="center">
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/SHA256SUMS.txt">SHA-256 校验文件</a>　·　<a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases">所有版本</a>　·　<a href="CHANGELOG.md">更新记录</a>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/main-hd.png"><img src="docs/screenshots/main-hd.png" width="724" alt="主窗口显示本地服务状态、题库统计和 OCS 查询地址"></a><br>
+  <a href="docs/screenshots/main-hd.png">高清主窗口</a>　·　<a href="docs/screenshots/help.png">配置与帮助</a>
+</p>
 
 ## 快速开始
 
-1. 双击下载的 EXE，等窗口显示 **服务运行中**，点击 **检测连接**。
-2. 点击 **复制 OCS 配置**，打开 OCS 的 **通用 → 全局设置 → 题库配置**。首次添加时直接粘贴并保存，已有其他题库时请先[合并配置](docs/usage.md#已有其他题库)。
-3. 按提示允许 OCS 访问 `127.0.0.1`，在同一台电脑上打开课程习题页，使用 OCS 搜题。题库窗口可以最小化，退出后查询会停止。
+1. **启动题库**　双击 EXE，等窗口显示“服务运行中”，点击“检测连接”。
+2. **接入 OCS**　点击“复制 OCS 配置”，打开 OCS 的“通用 → 全局设置 → 题库配置”。首次添加时直接粘贴并保存，已有其他题库时请先[合并配置](docs/usage.md#已有其他题库)。
+3. **查询题目**　按提示允许 OCS 访问 `127.0.0.1`，在同一台电脑上打开课程习题页，使用 OCS 搜题。可最小化题库窗口，退出后查询会停止。
 
 已配置 `http://127.0.0.1:18651/search` 的用户可以沿用原配置。题库由个人整理，供学习参考，请结合课程内容核对答案。
 
 ## 文档
 
-[使用指南](docs/usage.md) · [常见问题](docs/usage.md#常见问题) · [HTTP 接口](docs/api.md) · [开发与测试](docs/development.md) · [Windows 打包](docs/build.md) · [更新记录](CHANGELOG.md)
+[使用指南](docs/usage.md) · [常见问题](docs/usage.md#常见问题) · [HTTP 接口](docs/api.md) · [开发与测试](docs/development.md) · [Windows 打包](docs/build.md)
 
 本项目独立开发，与 OCS 及课程平台无隶属关系。原创代码采用 [MIT 许可证](LICENSE)，不涵盖课程材料和题目内容。
-
-[exe]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/OCS-Local-Question-Bank-v1.2.0-windows-x64.exe
-[sums]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/SHA256SUMS.txt
-[releases]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases
