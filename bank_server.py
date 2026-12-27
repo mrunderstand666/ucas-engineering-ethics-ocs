@@ -11,7 +11,7 @@ from urllib.error import URLError
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import ProxyHandler, build_opener
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 SERVICE = "ucas-ethics-personal-bank"
 DEFAULT_PORT = 18651
 
@@ -215,7 +215,8 @@ def main():
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="OCS 本地题库服务")
+    parser = argparse.ArgumentParser(description=f"OCS 本地题库服务 v{VERSION}")
+    parser.add_argument("--version", action="version", version=f"%(prog)s v{VERSION}", help="显示程序版本")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--bank", help="指定题库 JSON 文件")
     parser.add_argument("--check", action="store_true", help="验证题库并退出")
@@ -263,12 +264,14 @@ def main():
     stop_kernel = stop_handle = None
     if sys.platform == "win32":
         import ctypes
-        ctypes.windll.kernel32.SetConsoleTitleW("OCS 本地题库服务 · 运行中")
+        ctypes.windll.kernel32.SetConsoleTitleW(f"OCS 本地题库服务 v{VERSION} · 运行中")
         try:
             stop_kernel, stop_handle = windows_stop_event(args.port)
         except OSError:
             server.server_close()
             raise
+    stop_hint = (f"也可以在另一个终端运行 python bank_server.py --stop --port {args.port}。\n"
+                 if stop_handle else "")
     print(f"OCS 本地题库服务  v{VERSION}\n"
           f"{'=' * 48}\n"
           f"运行中  |  {len(bank.questions)} 道题  |  {bank.queryable} 道可查询\n"
@@ -276,9 +279,8 @@ def main():
           f"状态检查：http://127.0.0.1:{args.port}/health\n"
           f"题库文件：{bank.path}\n\n"
           "现有 OCS 配置可继续使用。\n"
-          "请保持此窗口开启。关闭窗口、按 Ctrl+C 或运行“停止题库.cmd”可停止服务。\n"
-          "重启电脑后再次双击程序即可。\n"
-          f"{'=' * 48}", flush=True)
+          "请保持此窗口开启。按 Ctrl+C 可停止服务。\n"
+          f"{stop_hint}{'=' * 48}", flush=True)
     try:
         if stop_handle:
             server.timeout = 0.2

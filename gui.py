@@ -1,4 +1,4 @@
-"""Single-file Windows UI for the read-only OCS question bank."""
+"""Windows desktop console for the read-only OCS question bank."""
 import json
 import queue
 import sys
@@ -10,15 +10,15 @@ from tkinter import messagebox, ttk
 from urllib.parse import urlencode
 from urllib.request import ProxyHandler, build_opener
 
-from bank_server import Bank, DEFAULT_PORT, SERVICE, make_server, ocs_config, probe
+from PIL import Image, ImageTk
 
-BG = "#F2F5F3"
-INK = "#193E35"
-MUTED = "#65776F"
-GREEN = "#15785F"
-LINE = "#DDE6E0"
-WHITE = "#FFFFFF"
+from bank_server import Bank, DEFAULT_PORT, SERVICE, VERSION, make_server, ocs_config, probe
+from ui import ASSETS, BG, BLUE, ERROR, FIELD, INK, LINE, MUTED, NAVY, WHITE
+from ui import Action, Panel, Theme, icon, surface
+
+
 TITLE = "OCS 本地题库"
+HINT = "首次使用请先复制配置"
 
 
 class ActivityBank(Bank):
@@ -40,131 +40,183 @@ class ActivityBank(Bank):
 class App:
     def __init__(self, root, port=DEFAULT_PORT):
         self.root, self.port = root, port
-        self.bank = ActivityBank(Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "seed.json")
+        self.bank = ActivityBank(Path(__file__).resolve().with_name("seed.json"))
         self.server = self.thread = None
         self.state = "stopped"
-        self.busy = False
-        self.closed = False
+        self.busy = self.closed = False
         self.messages = queue.Queue()
         self.notice_timer = None
+        self.last_activity = None
+        self.theme = Theme(root)
+        p = self.theme.px
         root.title(TITLE)
         root.configure(bg=BG)
         root.protocol("WM_DELETE_WINDOW", self.close)
-        root.option_add("*Font", ("Microsoft YaHei UI", 10))
-        style = ttk.Style(root)
-        style.theme_use("clam")
-        style.configure("Address.TEntry", fieldbackground="#F5F8F6", bordercolor=LINE,
-                        lightcolor=LINE, darkcolor=LINE, padding=9)
-        style.map("Address.TEntry", fieldbackground=[("readonly", "#F5F8F6")])
-        self.icon = tk.PhotoImage(width=32, height=32)
-        self.icon.put(GREEN, to=(0, 0, 32, 32))
-        for y in (9, 15, 21):
-            self.icon.put(WHITE, to=(8, y, 24, y + 2))
+        self.icon = ImageTk.PhotoImage(icon("brand", p(32)), master=root)
         root.iconphoto(True, self.icon)
+        root.geometry(f"{p(824)}x{p(620)}")
         self.build()
-        root.update_idletasks()
-        width = max(780, root.winfo_reqwidth())
-        height = max(640, root.winfo_reqheight())
-        root.geometry(f"{width}x{height}")
-        root.minsize(width, height)
+        root.minsize(p(720), p(604))
         root.after(80, self.drain)
         root.after(200, self.start)
 
-    def label(self, parent, text, size=10, color=INK, bold=False, bg=WHITE, **kw):
-        return tk.Label(parent, text=text, font=("Microsoft YaHei UI", size, "bold" if bold else "normal"),
-                        bg=bg, fg=color, anchor="w", **kw)
-
-    def button(self, parent, text, command, primary=False):
-        return tk.Button(parent, text=text, command=command, cursor="hand2", relief="flat",
-                         bd=0, padx=22, pady=11, bg=GREEN if primary else "#EAF1ED",
-                         fg=WHITE if primary else INK, activebackground="#10634F" if primary else "#DDE9E2",
-                         activeforeground=WHITE if primary else INK, disabledforeground="#97A69E",
-                         font=("Microsoft YaHei UI", 11, "bold"), takefocus=True,
-                         highlightthickness=1, highlightbackground=GREEN if primary else LINE,
-                         highlightcolor="#389B7F")
-
     def build(self):
-        header = tk.Frame(self.root, bg=INK, padx=30, pady=24)
+        t = self.theme
+        p = t.px
+        header = tk.Frame(self.root, bg=WHITE, height=p(60))
         header.pack(fill="x")
-        self.label(header, "OCS  /  LOCAL QUESTION BANK", 9, "#A8C7B8", bg=INK).pack(anchor="w")
-        row = tk.Frame(header, bg=INK)
-        row.pack(fill="x", pady=(5, 0))
-        self.label(row, TITLE, 25, WHITE, True, bg=INK).pack(side="left")
-        self.label(row, "v1.1  ·  单文件版", 10, "#BED4C8", bg=INK).pack(side="right")
-        self.label(header, "工程伦理（玉泉路）  ·  打开即用，供 OCS 本地查询", 10, "#C9DDD2", bg=INK).pack(anchor="w", pady=(8, 0))
-        main = tk.Frame(self.root, bg=BG, padx=28, pady=22)
-        main.pack(fill="both", expand=True)
-        card = tk.Frame(main, bg=WHITE, padx=24, pady=20, highlightbackground=LINE, highlightthickness=1)
-        card.pack(fill="x")
-        status_row = tk.Frame(card, bg=WHITE)
-        status_row.pack(fill="x")
-        self.dot = tk.Canvas(status_row, width=20, height=26, bg=WHITE, highlightthickness=0)
-        self.dot.pack(side="left", padx=(0, 8))
-        self.dot_item = self.dot.create_oval(4, 8, 16, 20, fill="#A8B7AE", outline="")
-        self.status_label = self.label(status_row, "正在准备题库…", 17, INK, True)
-        self.status_label.pack(side="left")
-        self.status_note = self.label(card, "", 10, MUTED, wraplength=660)
-        self.status_note.pack(fill="x", pady=(8, 16))
-        tk.Frame(card, bg=LINE, height=1).pack(fill="x")
-        facts = tk.Frame(card, bg=WHITE)
-        facts.pack(fill="x", pady=(15, 2))
-        for i, (number, caption) in enumerate(((str(len(self.bank.questions)), "道内置题目"),
-                     (str(len({q.get('chapter') for q in self.bank.questions})), "个章节测验"), ("本机", "数据仅供本机查询"))):
-            cell = tk.Frame(facts, bg=WHITE)
-            cell.grid(row=0, column=i, sticky="ew")
-            facts.grid_columnconfigure(i, weight=1)
-            self.label(cell, number, 22, GREEN, True).pack(anchor="w")
-            self.label(cell, caption, 10, MUTED).pack(anchor="w", pady=(2, 0))
-        address_row = tk.Frame(main, bg=BG)
-        address_row.pack(fill="x", pady=(18, 7))
-        self.label(address_row, "OCS 查询地址", 10, MUTED, bg=BG).pack(side="left")
-        self.label(address_row, "沿用现有配置即可", 10, MUTED, bg=BG).pack(side="right")
-        self.address = tk.StringVar(value=f"http://127.0.0.1:{self.port}/search")
-        ttk.Entry(main, textvariable=self.address, state="readonly", style="Address.TEntry",
-                  font=("Consolas", 12)).pack(fill="x")
-        actions = tk.Frame(main, bg=BG)
-        actions.pack(fill="x", pady=(17, 0))
-        self.toggle = self.button(actions, "启动服务", self.toggle_service, True)
-        self.toggle.pack(side="left")
-        self.button(actions, "复制 OCS 配置", self.copy_config).pack(side="left", padx=12)
-        self.check_button = self.button(actions, "检测连接", self.check_connection)
-        self.check_button.pack(side="left")
-        self.notice = self.label(main, "", 10, GREEN, bg=BG, wraplength=680)
-        self.notice.pack(fill="x", pady=(10, 10))
-        help_box = tk.Frame(main, bg="#E7EFEB", padx=18, pady=14)
-        help_box.pack(fill="x")
-        self.label(help_box, "第一次使用？", 11, INK, True, bg="#E7EFEB").pack(anchor="w")
-        self.label(help_box, "复制配置 → OCS「通用 / 全局设置 / 题库配置」→ 加入并保存。", 10,
-                   MUTED, bg="#E7EFEB").pack(anchor="w", pady=(5, 0))
-        self.label(help_box, "已有其他题库时保留原配置；本机已配置过则无需重复添加。", 10,
-                   MUTED, bg="#E7EFEB").pack(anchor="w", pady=(3, 0))
-        bottom = tk.Frame(main, bg=BG)
-        bottom.pack(fill="x", pady=(14, 0))
-        self.activity = self.label(bottom, "等待 OCS 查询", 9, MUTED, bg=BG)
+        header.pack_propagate(False)
+        t.label(header, "   " + TITLE, 21, INK, True, symbol=("brand", p(36), BLUE)).pack(
+            side="left", padx=(p(20), p(18)))
+        tk.Frame(header, bg="#BFCADC", width=1, height=p(23)).pack(side="left")
+        t.label(header, "工程伦理（玉泉路）", 16, MUTED).pack(side="left", padx=p(17))
+        self.help_button = Action(header, t, "配置与帮助", self.show_help, "help", 124, 36, "help")
+        self.help_button.pack(side="right", padx=p(11))
+        tk.Frame(self.root, bg=LINE, height=1).pack(fill="x")
+
+        footer = tk.Frame(self.root, height=p(39), bg="#ECF1F8", padx=p(20))
+        footer.pack(side="bottom", fill="x")
+        footer.pack_propagate(False)
+        self.activity = t.label(footer, "", 14, MUTED, symbol=("clock", p(17), MUTED))
         self.activity.pack(side="left")
-        tk.Button(bottom, text="查看配置与帮助", command=self.show_help, relief="flat", bd=0,
-                  bg=BG, fg=GREEN, cursor="hand2").pack(side="right")
-        self.label(main, "可以最小化继续运行；关闭窗口将停止本窗口启动的服务。", 9, MUTED,
-                   bg=BG).pack(anchor="w", pady=(8, 0))
+        t.label(footer, f"v{VERSION}", 14, MUTED, family="Segoe UI").pack(side="right")
+        tk.Frame(self.root, bg=LINE, height=1).pack(side="bottom", fill="x")
+
+        # Bound the banner aspect ratio on maximized and portrait displays.
+        area = tk.Frame(self.root, bg=BG)
+        area.pack(fill="both", expand=True)
+        main = tk.Frame(area, bg=BG)
+
+        def layout(event):
+            width = min(event.width - p(40), p(1140), round(event.height * 1.96))
+            height = min(event.height - p(38), p(302) + round(width * 0.33))
+            main.place(relx=0.5, rely=0.5, anchor="center", width=width, height=height)
+
+        area.bind("<Configure>", layout)
+        main.grid_columnconfigure(0, weight=1)
+        main.grid_rowconfigure(0, weight=1)
+        self.build_banner(main)
+        self.build_stats(main)
+        self.build_connection(main)
+        self.change_state("starting")
+        self.refresh_activity()
+
+    def build_banner(self, parent):
+        t = self.theme
+        p = t.px
+        self.banner = c = tk.Canvas(parent, bg=BG, bd=0, highlightthickness=0, height=p(158), width=1)
+        c.grid(row=0, column=0, sticky="nsew")
+        with Image.open(ASSETS / "bridge.png") as image:
+            self.bridge = image.convert("RGB")
+        backdrop = c.create_image(0, 0, anchor="nw")
+        self.dot = c.create_image(0, 0)
+        self.status_title = c.create_text(0, 0, anchor="w", fill=WHITE, font=t.font(32, True))
+        self.status_note = c.create_text(0, 0, anchor="w", fill="#E1EAFF", font=t.font(16))
+        self.toggle = Action(c, t, "启动服务", self.toggle_service, "play", 128, 38, "banner")
+        self.toggle.configure(bg=NAVY, activebackground=NAVY)
+        button = c.create_window(0, 0, anchor="w", window=self.toggle)
+
+        def resize(event):
+            w, h = event.width, event.height
+            self.art = ImageTk.PhotoImage(surface((w, h), NAVY, radius=p(13), artwork=self.bridge), master=c)
+            c.itemconfigure(backdrop, image=self.art)
+            mid = h // 2
+            c.coords(self.dot, p(41), mid - p(45))
+            c.coords(self.status_title, p(68), mid - p(46))
+            c.coords(self.status_note, p(29), mid - p(5))
+            c.itemconfigure(self.status_note, width=round(w * 0.46))
+            c.coords(button, p(29), mid + p(43))
+
+        c.bind("<Configure>", resize)
+
+    def build_stats(self, parent):
+        t = self.theme
+        p = t.px
+        panel = Panel(parent, t, square_top=True)
+        panel.grid(row=1, column=0, sticky="ew")
+        row = panel.body
+        self.values = {}
+        chapters = {q.get("chapter") for q in self.bank.questions}
+        for i, (key, caption, value, unit) in enumerate((
+            ("book", "内置题目", len(self.bank.questions), "道"),
+            ("layers", "章节测验", len(chapters), "个"),
+            ("activity", "查询次数", 0, "次"),
+            ("target", "命中次数", 0, "次"),
+        )):
+            row.grid_columnconfigure(i, weight=1, uniform="metrics")
+            if i:
+                tk.Frame(row, bg=LINE, width=1).grid(row=0, column=i, sticky="nsw", pady=(p(17), p(5)))
+            cell = tk.Frame(row, bg=WHITE)
+            cell.grid(row=0, column=i, sticky="w", padx=p(14 if not i else 25), pady=(p(17), p(5)))
+            t.label(cell, "  " + caption, 15, MUTED, symbol=(key, p(23), BLUE)).pack(anchor="w")
+            metric = t.label(cell, str(value), 34, INK, True, family="Segoe UI")
+            metric.pack(side="left", pady=(p(3), 0))
+            t.label(cell, unit, 14, MUTED).pack(side="left", padx=p(9), pady=(p(15), 0))
+            self.values[key] = metric
+
+    def build_connection(self, parent):
+        t = self.theme
+        p = t.px
+        panel = Panel(parent, t)
+        panel.grid(row=2, column=0, sticky="ew", pady=(p(17), 0))
+        body = panel.body
+        t.label(body, "OCS 查询地址", 19, INK, True).pack(anchor="w", padx=p(10), pady=(p(16), p(11)))
+        field = Panel(body, t, color=FIELD, radius=7)
+        field.pack(fill="x", padx=p(10))
+        self.address = tk.StringVar(master=self.root, value=f"http://127.0.0.1:{self.port}/search")
+        self.copy_address_button = Action(field.body, t, "", self.copy_address, "copy", 36, 34, "address")
+        self.copy_address_button.pack(side="right", pady=(p(6), 0))
+        self.entry = tk.Entry(field.body, textvariable=self.address, state="readonly", relief="flat",
+                              readonlybackground=FIELD, fg=INK, font=t.font(18, family="Consolas"),
+                              bd=0, highlightthickness=0, selectbackground=BLUE, selectforeground=WHITE)
+        self.entry.pack(fill="x", expand=True, side="left", padx=p(8), pady=(p(6), 0))
+        row = tk.Frame(body, bg=WHITE)
+        row.pack(fill="x", padx=p(10), pady=(p(15), p(7)))
+        self.copy_button = Action(row, t, "复制 OCS 配置", self.copy_config, "copy", 169, style="primary")
+        self.copy_button.pack(side="left")
+        self.check_button = Action(row, t, "检测连接", self.check_connection, "plug", 129)
+        self.check_button.pack(side="left", padx=p(14))
+        self.notice = t.label(row, HINT, 14, MUTED, justify="left")
+        self.notice.pack(side="left", fill="x", expand=True)
+        self.notice.bind("<Configure>", lambda e: self.notice.configure(wraplength=max(1, e.width - p(4))))
 
     def announce(self, text, error=False):
-        self.notice.configure(text=text, fg="#A34D22" if error else GREEN)
+        if self.notice_timer:
+            self.root.after_cancel(self.notice_timer)
+            self.notice_timer = None
+        self.notice.configure(text=text, fg=ERROR if error else BLUE)
+        if not error:
+            self.notice_timer = self.root.after(8000, lambda: self.notice.configure(text=HINT, fg=MUTED))
 
     def change_state(self, state, detail=""):
         self.state = state
         title, note, color, action = {
-            "running": ("服务运行中", "OCS 现在可以读取题库。使用时保持本窗口开启或最小化。", GREEN, "停止服务"),
-            "stopped": ("服务已停止", "点击启动服务后，OCS 即可继续查询。", "#84958A", "启动服务"),
-            "starting": ("正在启动…", "正在加载内置题库并准备查询接口。", "#C58A31", "正在启动…"),
-            "stopping": ("正在停止…", "正在释放查询端口，请稍候。", "#C58A31", "正在停止…"),
-            "external": ("已有题库服务运行", "此窗口未启动服务。请关闭原服务后点击重试；不会强制结束其他程序。", "#BD812D", "重试启动"),
-            "error": ("服务未能启动", detail, "#B95532", "重试启动"),
+            "running": ("服务运行中", "仅限本机访问，最小化后服务将继续运行。", "#BAEBFF", "停止服务"),
+            "stopped": ("服务已停止", "启动服务后，OCS 即可继续查询。", "#C3CBDD", "启动服务"),
+            "starting": ("正在启动…", "正在加载内置题库并准备查询接口。", "#FFCF77", "正在启动…"),
+            "stopping": ("正在停止…", "正在释放查询端口，请稍候。", "#FFCF77", "正在停止…"),
+            "external": ("已有题库服务运行", "请先关闭原服务，再回到此窗口重试。", "#FFCF77", "重试启动"),
+            "error": ("服务未能启动", detail, "#FF9F9A", "重试启动"),
         }[state]
-        self.status_label.configure(text=title)
-        self.status_note.configure(text=note)
-        self.dot.itemconfigure(self.dot_item, fill=color)
-        self.toggle.configure(text=action, state="disabled" if self.busy else "normal")
-        self.check_button.configure(state="normal" if state in {"running", "external"} else "disabled")
+        c = self.banner
+        c.itemconfigure(self.status_title, text=title)
+        c.itemconfigure(self.status_note, text=note)
+        self.indicator = ImageTk.PhotoImage(icon("status", self.theme.px(32), color), master=c)
+        c.itemconfigure(self.dot, image=self.indicator)
+        self.toggle.set_action(action, "stop" if state in ("running", "stopping") else "play",
+                               state not in ("starting", "stopping"))
+        self.check_button.set_enabled(state in {"running", "external"})
+
+    def refresh_activity(self):
+        with self.bank.lock:
+            stats = self.bank.requests, self.bank.hits, self.bank.latest
+        if stats != self.last_activity:
+            requests, hits, latest = stats
+            for key, value in (("activity", requests), ("target", hits)):
+                size = min(34, 172 // len(str(value)))
+                self.values[key].configure(text=str(value), font=self.theme.font(size, True, "Segoe UI"))
+            self.activity.configure(text="  " + latest)
+            self.last_activity = stats
 
     def background(self, work, callback):
         def run():
@@ -183,8 +235,7 @@ class App:
             callback(result)
             if self.closed:
                 return
-        with self.bank.lock:
-            self.activity.configure(text=f"查询 {self.bank.requests} 次  ·  命中 {self.bank.hits} 次  |  {self.bank.latest}")
+        self.refresh_activity()
         if self.state == "running" and self.thread and not self.thread.is_alive():
             self.server.server_close()
             self.server = self.thread = None
@@ -202,7 +253,7 @@ class App:
             except OSError as exc:
                 if probe(self.port).get("service") == SERVICE:
                     return "external"
-                raise RuntimeError(f"端口 {self.port} 被占用或不可用。请关闭占用程序后重试。") from exc
+                raise RuntimeError(f"端口 {self.port} 不可用，请检查端口占用后重试。") from exc
             thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.15}, daemon=True)
             thread.start()
             return server, thread
@@ -215,7 +266,8 @@ class App:
             else:
                 self.server, self.thread = result
                 self.change_state("running")
-                self.announce("已就绪，无需额外的题库文件或 Python 环境。")
+                if self.notice["text"] != HINT:
+                    self.announce("服务已启动。")
         self.background(work, done)
 
     def stop(self, close=False):
@@ -252,16 +304,30 @@ class App:
         else:
             self.start()
 
+    def config_json(self):
+        return json.dumps(ocs_config(self.port), ensure_ascii=False, indent=2)
+
+    def copy_text(self, value, message):
+        try:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(value)
+        except tk.TclError:
+            self.announce("剪贴板不可用，请稍后重试。", error=True)
+            return False
+        self.announce(message)
+        return True
+
     def copy_config(self):
-        self.root.clipboard_clear()
-        self.root.clipboard_append(json.dumps(ocs_config(self.port), ensure_ascii=False, indent=2))
-        self.announce("配置已复制。在 OCS 题库配置中加入并保存即可。")
+        return self.copy_text(self.config_json(), "配置已复制，请在 OCS 题库配置中粘贴并保存。")
+
+    def copy_address(self):
+        return self.copy_text(self.address.get(), "查询地址已复制。")
 
     def check_connection(self):
         if self.state not in {"running", "external"}:
             return
-        self.check_button.configure(state="disabled")
-        self.announce("正在通过本地 HTTP 接口检查连接和答案返回…")
+        self.check_button.set_enabled(False)
+        self.announce("正在检测本机连接和答案…")
         def work():
             opener = build_opener(ProxyHandler({}))
             q = next(q for q in self.bank.questions if q["id"] == "53546")
@@ -274,43 +340,83 @@ class App:
                 result = json.load(response)
             if not any(r["id"] == q["id"] and r["answer"] == q["answer"] for r in result["results"]):
                 raise ValueError("接口已连接，但测试题的答案不匹配。")
-            return f"连接正常：{health['questions']} 道题可读取，测试答案“义务”返回正确。"
+            return f"连接正常：{health['questions']} 道题可读取，测试答案正确。"
         def done(result):
             if self.state in {"running", "external"}:
-                self.check_button.configure(state="normal")
+                self.check_button.set_enabled(True)
                 self.announce(str(result) if not isinstance(result, Exception) else f"检测失败：{result}",
                               isinstance(result, Exception))
         self.background(work, done)
 
     def show_help(self):
+        t = self.theme
+        p = t.px
         win = tk.Toplevel(self.root)
-        win.title("OCS 配置与使用方法")
+        win.title("配置与帮助")
         win.configure(bg=BG)
         win.transient(self.root)
-        win.geometry("700x580")
-        body = tk.Frame(win, bg=BG, padx=24, pady=20)
+        win.bind("<Escape>", lambda event: win.destroy())
+        heading = tk.Frame(win, bg=WHITE, padx=p(23), pady=p(15))
+        heading.pack(fill="x")
+        t.label(heading, "  把题库接入 OCS", 20, INK, True, symbol=("brand", p(31), BLUE)).pack(side="left")
+        t.label(heading, f"v{VERSION}", 14, MUTED, family="Segoe UI").pack(side="right")
+        tk.Frame(win, bg=LINE, height=1).pack(fill="x")
+
+        body = tk.Frame(win, bg=BG, padx=p(22), pady=p(17))
         body.pack(fill="both", expand=True)
-        self.label(body, "把题库接入 OCS", 18, INK, True, bg=BG).pack(anchor="w")
-        self.label(body, "1. 保持主窗口显示“服务运行中”。\n2. 点击下方按钮复制配置。\n3. 在 OCS 题库配置中加入；已有题库请保留原配置。", 10,
-                   MUTED, bg=BG, justify="left").pack(anchor="w", pady=12)
-        text = tk.Text(body, wrap="word", height=14, font=("Consolas", 10), bg=WHITE,
-                       fg=INK, relief="flat", padx=12, pady=12)
-        text.insert("1.0", json.dumps(ocs_config(self.port), ensure_ascii=False, indent=2))
-        text.configure(state="disabled")
+        for i, step in enumerate((
+            "确认主窗口显示“服务运行中”，点击下方的“复制 OCS 配置”。",
+            "打开 OCS 的「通用 → 全局设置 → 题库配置」，粘贴配置并保存。",
+            "已有其他题库时，只追加方括号内的对象，保留原有配置。",
+        ), 1):
+            row = tk.Frame(body, bg=BG)
+            row.pack(fill="x", pady=(0, p(8)))
+            t.label(row, f"0{i}", 15, BLUE, True, family="Segoe UI").pack(side="left", padx=(0, p(12)))
+            t.label(row, step, 14).pack(side="left")
+
+        bottom = tk.Frame(body, bg=BG)
+        bottom.pack(side="bottom", fill="x", pady=(p(14), 0))
+        feedback = t.label(bottom, "", 14, BLUE)
+
+        def copy():
+            ok = self.copy_config()
+            feedback.configure(text="已复制到剪贴板" if ok else "剪贴板不可用，请重试", fg=BLUE if ok else ERROR)
+
+        copy_button = Action(bottom, t, "复制 OCS 配置", copy, "copy", 169, style="primary")
+        copy_button.pack(side="left")
+        feedback.pack(side="left", padx=p(14))
+        Action(bottom, t, "关闭", win.destroy, None, 88).pack(side="right")
+        preview = Panel(body, t)
+        preview.pack(fill="both", expand=True, pady=(p(7), 0))
+        head = tk.Frame(preview.body, bg=WHITE)
+        head.pack(fill="x", padx=p(6), pady=(p(12), p(10)))
+        t.label(head, "配置预览", 15, INK, True).pack(side="left")
+        t.label(head, "JSON", 14, MUTED, family="Consolas").pack(side="right")
+        tk.Frame(preview.body, bg=LINE, height=1).pack(fill="x")
+        scroll = ttk.Scrollbar(preview.body, orient="vertical")
+        text = tk.Text(preview.body, wrap="word", height=10, width=32, font=t.font(14, family="Consolas"),
+                       bg=WHITE, fg=INK, relief="flat", padx=p(6), pady=p(10), bd=0, highlightthickness=0,
+                       yscrollcommand=scroll.set, selectbackground=BLUE, selectforeground=WHITE)
+        scroll.configure(command=text.yview)
+        scroll.pack(side="right", fill="y", pady=(p(5), 0))
         text.pack(fill="both", expand=True)
-        row = tk.Frame(body, bg=BG)
-        row.pack(fill="x", pady=(16, 0))
-        self.button(row, "复制配置", lambda: (self.copy_config(), feedback.configure(text="已复制到剪贴板")), True).pack(side="left")
-        feedback = self.label(row, "", 10, GREEN, bg=BG)
-        feedback.pack(side="left", padx=15)
-        self.button(row, "关闭", win.destroy).pack(side="right")
-        win.update_idletasks()
-        width, height = max(700, win.winfo_reqwidth()), max(620, win.winfo_reqheight())
-        win.minsize(width, height)
-        x = max(0, self.root.winfo_rootx() + (self.root.winfo_width() - width) // 2)
-        y = max(0, self.root.winfo_rooty() + (self.root.winfo_height() - height) // 2)
-        win.geometry(f"{width}x{height}+{x}+{y}")
+        config = self.config_json()
+        text.insert("1.0", config)
+        text.tag_configure("key", foreground="#154EC4")
+        for n, line in enumerate(config.splitlines(), 1):
+            if '": ' in line:
+                text.tag_add("key", f"{n}.0", f"{n}.{line.index(':')}")
+        text.configure(state="disabled")
+        w, h = p(690), p(618)
+        win.minsize(p(580), p(440))
+        x = min(max(0, self.root.winfo_rootx() + (self.root.winfo_width() - w) // 2),
+                win.winfo_screenwidth() - w)
+        y = min(max(0, self.root.winfo_rooty() + (self.root.winfo_height() - h) // 2),
+                win.winfo_screenheight() - h - p(70))
+        win.geometry(f"{w}x{h}+{x}+{y}")
         win.grab_set()
+        win.focus_set()
+
 
     def close(self):
         if self.busy:
