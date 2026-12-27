@@ -4,7 +4,7 @@
   <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/latest"><img alt="最新版本标签" src="https://flat.badgen.net/github/tag/mrunderstand666/ucas-engineering-ethics-ocs?color=245BDB&amp;labelColor=253654&amp;label=release"></a>
   <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases" title="所有版本的发布附件累计下载次数"><img alt="发布附件累计下载量" src="https://flat.badgen.net/github/assets-dl/mrunderstand666/ucas-engineering-ethics-ocs/total?color=2857A0&amp;labelColor=253654"></a>
   <a href="#快速开始"><img alt="支持平台 Windows x64" src="https://flat.badgen.net/badge/platform/Windows%20x64/345A9B?labelColor=253654"></a>
-  <a href="LICENSE" title="主分支原创代码 · MIT + NO CLAUDE"><img alt="MITNC-1.0 许可证" src="https://flat.badgen.net/badge/license/MITNC-1.0/536580?labelColor=253654"></a>
+  <a href="LICENSE" title="主分支与 v1.2.0 原创代码 · MIT + NO CLAUDE"><img alt="MITNC-1.0 许可证" src="https://flat.badgen.net/badge/license/MITNC-1.0/536580?labelColor=253654"></a>
 </p>
 
 <p align="center">
@@ -37,4 +37,4 @@
 
 [使用指南](docs/usage.md) · [常见问题](docs/usage.md#常见问题) · [HTTP 接口](docs/api.md) · [开发与测试](docs/development.md) · [Windows 打包](docs/build.md)
 
-本项目独立开发，与 OCS 及课程平台无隶属关系。主分支原创代码采用 [MITNC-1.0](LICENSE)，不涵盖课程材料和题目内容。已发布的 [v1.1.0 和 v1.2.0](docs/usage.md#许可与反馈) 仍采用 MIT。
+本项目独立开发，与 OCS 及课程平台无隶属关系。主分支和 v1.2.0 的原创代码采用 [MITNC-1.0](LICENSE)，[v1.1.0](docs/usage.md#许可与反馈) 仍采用 MIT。许可范围不涵盖课程材料和题目内容。
