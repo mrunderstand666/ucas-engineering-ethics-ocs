@@ -1,0 +1,54 @@
+name: 题目与答案纠错
+description: 反馈某道题的答案、选项、章节或匹配错误，也可报告漏题。
+title: "[纠错] "
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **每次反馈一道题。** 请先确认 OCS 的结果来自本地题库。选项顺序可能变化，请写出选项文字，避免只填 A、B 等字母。
+
+        这里只需要能定位问题的片段。请勿上传整份试卷、受限课程资料、含姓名或学号的截图及登录链接。
+  - type: dropdown
+    id: problem
+    attributes:
+      label: 问题类型
+      options:
+        - 答案有误或不完整
+        - 题干、选项、题型或章节有误
+        - 匹配到了另一道题
+        - 未收录或未命中
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 章节与题目位置
+      description: 可填写章节号、章节名或题目 ID。找不到编号时，用简短的题干关键词定位。
+      placeholder: "例如 1.1.1 工程与伦理，第 1 题，单选"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 当前结果
+      description: 写明题库返回了什么。没有结果时请写“未命中”。涉及同题干时，请补充能区分两题的选项。
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 建议更正内容及依据
+      description: 请说明建议改成什么、理由是什么。可引用公开资料或用自己的话概括课程依据。答案尚未确定时，请说明疑点。
+      placeholder: |
+        建议更正的内容
+        判断依据或需要核实的疑点
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 题库版本
+      description: 可从主窗口底部或 EXE 文件名查看。使用自定义题库时请注明。
+      placeholder: "例如 v1.2.0，内置题库"
