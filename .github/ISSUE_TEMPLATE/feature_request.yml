@@ -1,0 +1,31 @@
+name: 功能建议
+description: 提出桌面程序、题库查询、OCS 接入或文档方面的改进建议。
+title: "[建议] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索[已有建议](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/issues?q=is%3Aissue%20label%3Aenhancement)。如果有人提过相同需求，可以直接补充你的使用场景。
+        请勿在示例或截图中包含个人信息、登录链接或密钥。
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景与困难
+      description: 你在做什么？目前哪一步最不方便？
+      placeholder: 例如，核对多道题时，我需要频繁切回主窗口，才能判断 OCS 是否发出了查询。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的改进
+      description: 请举一个操作完成后的例子，让其他人能判断改动是否解决了问题。
+      placeholder: 例如，程序最小化后，鼠标悬停在托盘图标上就能看到最近一次查询的时间。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 现有办法或其他方案
+      description: 如果已经尝试过其他做法，可以说明它们的局限，或附上脱敏示意图。
