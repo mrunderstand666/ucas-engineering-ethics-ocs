@@ -33,6 +33,17 @@ def option_set(value):
             for line in str(value).splitlines() if line.strip()}
 
 
+def is_judgement_pair(options):
+    """Recognize common true/false pairs even when the bank has no option rows."""
+    lines = unicodedata.normalize("NFKC", str(options)).splitlines()
+    labels = [re.sub(r"^\s*[a-zA-Z][.、:]\s*", "", line).strip().lower()
+              for line in lines if line.strip()]
+    return len(labels) == 2 and set(labels) in (
+        {"正确", "错误"}, {"对", "错"}, {"是", "否"}, {"true", "false"},
+        {"√", "×"}, {"✓", "✗"}, {"✔", "✘"},
+    )
+
+
 class Bank:
     def __init__(self, path):
         self.path = Path(path)
@@ -67,6 +78,11 @@ class Bank:
             matches = [q for q in matches if q["type"] == qtype]
         supplied = option_set(options)
         if supplied:
+            # Only a judgement can have implicit choices absent from the file.
+            if any(not q["options"] for q in matches):
+                judgement = is_judgement_pair(options)
+                matches = [q for q in matches if q["options"] or
+                           (q["type"] == "judgement" and judgement)]
             matches = [q for q in matches if not q["options"] or
                        {normalize(o["text"]) for o in q["options"]} == supplied]
         if len(matches) > 1:
