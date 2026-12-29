@@ -17,12 +17,18 @@ DEFAULT_PORT = 18651
 PACKAGE_DIR = Path(__file__).resolve().parent
 BUNDLED_BANK = PACKAGE_DIR / "data" / "seed.json"
 
+_TYPE_LABEL = r"[\[【](?:单选题|多选题|判断题|填空题)[\]】]\s*"
+_QUESTION_NUMBER = r"\d+(?:、|\.(?!\d))\s*"
+# Consume each prefix at most once, in either order.
+_QUESTION_PREFIX = re.compile(
+    rf"^\s*(?:{_TYPE_LABEL}(?:{_QUESTION_NUMBER})?|{_QUESTION_NUMBER}(?:{_TYPE_LABEL})?)"
+)
+
 
 def normalize(value):
     value = unicodedata.normalize("NFKC", str(value))
-    value = re.sub(r"^\s*[\[【](?:单选题|多选题|判断题|填空题)[\]】]\s*", "", value)
-    value = re.sub(r"^\s*\d+[.、．]\s*", "", value)
-    value = re.sub(r"\([\d.]+分\)\s*$", "", value)
+    value = _QUESTION_PREFIX.sub("", value)
+    value = re.sub(r"\(\s*(?:\d+(?:\.\d+)?|\.\d+)\s*分\s*\)\s*$", "", value)
     return "".join(c.lower() for c in value if c.isalnum())
 
 
