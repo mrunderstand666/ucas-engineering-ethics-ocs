@@ -1,4 +1,5 @@
-"""Deliver a previous connection check after a service state change."""
+"""Exercise connection checks across service changes."""
+import io
 import unittest
 from unittest.mock import patch
 
@@ -7,7 +8,7 @@ try:
 except ImportError:
     tk = None
 else:
-    from ocs_bank.gui import App
+    from ocs_bank.gui import App, SERVICE
 
 
 @unittest.skipIf(tk is None, "Tkinter is not installed")
@@ -43,3 +44,40 @@ class CheckLifecycleTests(unittest.TestCase):
                     new_done("新服务连接正常")
                     self.assertEqual(app.notice["text"], "新服务连接正常")
                     self.assertEqual(app.check_button["state"], "normal")
+
+    def test_port_reassigned_to_another_service(self):
+        app = self.app
+        app.change_state("external")
+        with patch("ocs_bank.gui.build_opener") as opener, patch.object(app, "background") as bg:
+            for body in (b'{"service":"other"}', b'[]', b'not JSON'):
+                with self.subTest(body=body):
+                    opener.return_value.open.return_value = io.BytesIO(body)
+                    app.check_button.invoke()
+                    work, done = bg.call_args.args
+                    with self.assertRaises(ValueError) as failure:
+                        work()
+                    done(failure.exception)
+                    self.assertEqual(app.banner.itemcget(app.status_title, "text"), "端口未提供题库服务")
+                    self.assertEqual(app.check_button["state"], "normal")
+                    self.assertEqual(app.toggle.caption, "重试启动")
+                    self.assertIsNone(app.server)
+            app.check_button.invoke()
+            bg.call_args.args[1]("连接正常")
+            self.assertEqual(app.state, "external")
+            self.assertEqual(app.notice["text"], "连接正常")
+
+    def test_retry_recognizes_restarted_service_and_clears_error(self):
+        app = self.app
+        app.change_state("unreachable")
+        app.announce("旧连接错误", error=True)
+        with patch("ocs_bank.gui.make_server", side_effect=OSError()), \
+                patch("ocs_bank.gui.probe", return_value={"service": SERVICE}), \
+                patch.object(app, "background") as bg:
+            app.toggle.invoke()
+            work, done = bg.call_args.args
+            done(work())
+        self.assertEqual(app.state, "external")
+        self.assertIn("检测连接", app.notice["text"])
+        self.assertNotIn("旧连接错误", app.notice["text"])
+        self.assertIsNone(app.server)
+        self.assertEqual(app.check_button["state"], "normal")

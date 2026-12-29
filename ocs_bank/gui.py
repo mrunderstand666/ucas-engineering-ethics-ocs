@@ -18,6 +18,12 @@ from .ui import WINDOW_HEIGHT, WINDOW_WIDTH, Action, Panel, Theme, icon, surface
 
 TITLE = "OCS 本地题库"
 HINT = "首次使用请先复制配置"
+EXTERNAL_STATES = {"external", "unreachable", "occupied"}
+CHECKABLE_STATES = EXTERNAL_STATES | {"running"}
+
+
+class UnrecognizedService(ValueError):
+    """The port responded, but its health response does not identify our service."""
 
 
 class ActivityBank(Bank):
@@ -198,6 +204,7 @@ class App:
             "stopping": ("正在停止…", "正在释放查询端口，请稍候。", "#FFCF77", "正在停止…"),
             "external": ("已有题库服务运行", "请先关闭原服务，再回到此窗口重试。", "#FFCF77", "重试启动"),
             "unreachable": ("原服务连接失败", "请检查原服务，或点击“重试启动”。", "#FF9F9A", "重试启动"),
+            "occupied": ("端口未提供题库服务", "请检查占用端口的程序，然后重试。", "#FF9F9A", "重试启动"),
             "error": ("服务未能启动", detail, "#FF9F9A", "重试启动"),
             "stop_error": ("服务未能停止", detail, "#FF9F9A", "重试停止"),
         }[state]
@@ -208,7 +215,7 @@ class App:
         c.itemconfigure(self.dot, image=self.indicator)
         self.toggle.set_action(action, "stop" if state in ("running", "stopping", "stop_error") else "play",
                                state not in ("starting", "stopping"))
-        self.check_button.set_enabled(state in {"running", "external", "unreachable"})
+        self.check_button.set_enabled(state in CHECKABLE_STATES)
 
     def refresh_activity(self):
         with self.bank.lock:
@@ -249,6 +256,7 @@ class App:
     def start(self):
         if self.busy or self.server:
             return
+        retry_external = self.state in EXTERNAL_STATES
         self.busy = True
         self.change_state("starting")
         def work():
@@ -257,6 +265,8 @@ class App:
             except OSError as exc:
                 if probe(self.port).get("service") == SERVICE:
                     return "external"
+                if retry_external:
+                    return "occupied"
                 raise RuntimeError(f"端口 {self.port} 不可用，请检查端口占用后重试。") from exc
             thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.15}, daemon=True)
             thread.start()
@@ -267,6 +277,11 @@ class App:
                 self.change_state("error", str(result))
             elif result == "external":
                 self.change_state("external")
+                if retry_external:
+                    self.announce("已识别到原服务，可点击“检测连接”确认。")
+            elif result == "occupied":
+                self.change_state("occupied")
+                self.announce(f"端口 {self.port} 不可用，请检查端口占用。", error=True)
             else:
                 self.server, self.thread = result
                 self.change_state("running")
@@ -326,18 +341,24 @@ class App:
         return self.copy_text(self.address.get(), "查询地址已复制。")
 
     def check_connection(self):
-        if self.state not in {"running", "external", "unreachable"}:
+        if self.state not in CHECKABLE_STATES:
             return
         check = self.pending_check = object()
+        service_verified = False
         self.check_button.set_enabled(False)
         self.announce("正在检测本机连接和答案…")
         def work():
+            nonlocal service_verified
             opener = build_opener(ProxyHandler({}))
             q = next(q for q in self.bank.questions if q["id"] == "53546")
             with opener.open(f"http://127.0.0.1:{self.port}/health", timeout=3) as response:
-                health = json.load(response)
-            if health.get("service") != SERVICE:
-                raise ValueError("此端口运行的不是本题库服务。")
+                try:
+                    health = json.load(response)
+                except ValueError as exc:
+                    raise UnrecognizedService("无法识别此端口的健康检查响应。") from exc
+            if not isinstance(health, dict) or health.get("service") != SERVICE:
+                raise UnrecognizedService("此端口运行的不是本题库服务。")
+            service_verified = True
             params = urlencode({"title": q["question"], "type": q["type"]})
             with opener.open(f"http://127.0.0.1:{self.port}/search?{params}", timeout=3) as response:
                 result = json.load(response)
@@ -348,10 +369,13 @@ class App:
             if self.pending_check is not check or self.closed:
                 return
             self.pending_check = None
-            if self.state == "external" and isinstance(result, OSError):
-                self.change_state("unreachable")
-            elif self.state == "unreachable" and not isinstance(result, Exception):
-                self.change_state("external")
+            if self.state in EXTERNAL_STATES:
+                if isinstance(result, UnrecognizedService):
+                    self.change_state("occupied")
+                elif isinstance(result, OSError):
+                    self.change_state("unreachable")
+                elif service_verified or not isinstance(result, Exception):
+                    self.change_state("external")
             self.check_button.set_enabled(True)
             self.announce(str(result) if not isinstance(result, Exception) else f"检测失败：{result}",
                           isinstance(result, Exception))
