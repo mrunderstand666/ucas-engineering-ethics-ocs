@@ -222,8 +222,9 @@ def main():
     parser.add_argument("--version", action="version", version=f"%(prog)s v{VERSION}", help="显示程序版本")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--bank", help="指定题库 JSON 文件")
-    parser.add_argument("--check", action="store_true", help="验证题库并退出")
-    parser.add_argument("--stop", action="store_true", help="停止本软件启动的服务")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--check", action="store_true", help="验证题库并退出")
+    actions.add_argument("--stop", action="store_true", help="停止本软件启动的服务")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("端口必须为 1 至 65535。")
