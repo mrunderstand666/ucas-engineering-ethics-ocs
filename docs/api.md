@@ -78,6 +78,8 @@ with build_opener(ProxyHandler({})).open(
 
 内置题库 [`ocs_bank/data/seed.json`](../ocs_bank/data/seed.json) 包含题目、选项、答案和章节信息。题库为个人整理资料，供学习参考，使用时请结合课程内容核对。
 
+答案为空字符串或只含空白字符的记录保留在总题数 `questions` 中，不计入 `queryable`，也不参与查询和歧义判断。
+
 ### 匹配过程
 
 - 对题干进行 Unicode NFKC 规范化，处理开头的题型标签、题号与末尾分值，并忽略非字母数字字符。

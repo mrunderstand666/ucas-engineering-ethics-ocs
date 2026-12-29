@@ -55,8 +55,9 @@ class Bank:
             if any(not isinstance(o, dict) or not isinstance(o.get("text"), str)
                    for o in q["options"]):
                 raise ValueError("选项必须包含 text 文本。")
-            self.index.setdefault(normalize(q["question"]), []).append(q)
-        self.queryable = sum(bool(q["answer"]) for q in self.questions)
+            if q["answer"].strip():
+                self.index.setdefault(normalize(q["question"]), []).append(q)
+        self.queryable = sum(len(group) for group in self.index.values())
 
     def search(self, title, qtype="", options=""):
         key = normalize(title)
@@ -77,7 +78,7 @@ class Bank:
         results = [{"id": q["id"], "question": q["question"], "answer": q["answer"],
                     "chapter": q.get("chapter", ""),
                     "answer_source": q.get("answer_source", "")}
-                   for q in matches if q["answer"]]
+                   for q in matches]
         return {"code": 1 if results else 0,
                 "msg": "找到匹配答案" if results else "未找到匹配题目",
                 "results": results}
