@@ -5,6 +5,7 @@ import re
 import socket
 import sys
 import unicodedata
+from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import URLError
@@ -28,9 +29,9 @@ def normalize(value):
 
 def option_set(value):
     if str(value).strip() in {"", "undefined", "null", "${options}"}:
-        return set()
-    return {normalize(re.sub(r"^\s*[A-Z][.、．:：]\s*", "", line))
-            for line in str(value).splitlines() if line.strip()}
+        return Counter()
+    return Counter(normalize(re.sub(r"^\s*[A-Z][.、．:：]\s*", "", line))
+                   for line in str(value).splitlines() if line.strip())
 
 
 class Bank:
@@ -68,7 +69,7 @@ class Bank:
         supplied = option_set(options)
         if supplied:
             matches = [q for q in matches if not q["options"] or
-                       {normalize(o["text"]) for o in q["options"]} == supplied]
+                       Counter(normalize(o["text"]) for o in q["options"]) == supplied]
         if len(matches) > 1:
             signatures = {(q["type"], tuple(sorted(normalize(o["text"]) for o in q["options"])),
                            q["answer"]) for q in matches}
