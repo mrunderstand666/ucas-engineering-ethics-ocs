@@ -42,16 +42,20 @@ class Bank:
             raise ValueError("题库 questions 必须是非空数组。")
         self.index = {}
         ids = set()
-        for q in self.questions:
+        for position, q in enumerate(self.questions, start=1):
             if (not isinstance(q, dict) or not isinstance(q.get("question"), str)
                     or not normalize(q["question"])
                     or not isinstance(q.get("answer"), str)
                     or q.get("type") not in {"single", "multiple", "judgement", "completion"}
                     or not isinstance(q.get("options"), list)):
                 raise ValueError("题目缺少有效的 question、answer、type 或 options。")
-            if not q.get("id") or q["id"] in ids:
-                raise ValueError("题目 ID 为空或重复。")
-            ids.add(q["id"])
+            question_id = q.get("id")
+            if not ((isinstance(question_id, str) and question_id.strip())
+                    or (type(question_id) is int and question_id != 0)):
+                raise ValueError(f"第 {position} 题的 ID 必须是非空白字符串或非零整数。")
+            if question_id in ids:
+                raise ValueError(f"第 {position} 题的 ID 重复。")
+            ids.add(question_id)
             if any(not isinstance(o, dict) or not isinstance(o.get("text"), str)
                    for o in q["options"]):
                 raise ValueError("选项必须包含 text 文本。")
