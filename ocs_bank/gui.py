@@ -198,13 +198,14 @@ class App:
             "stopping": ("正在停止…", "正在释放查询端口，请稍候。", "#FFCF77", "正在停止…"),
             "external": ("已有题库服务运行", "请先关闭原服务，再回到此窗口重试。", "#FFCF77", "重试启动"),
             "error": ("服务未能启动", detail, "#FF9F9A", "重试启动"),
+            "stop_error": ("服务未能停止", detail, "#FF9F9A", "重试停止"),
         }[state]
         c = self.banner
         c.itemconfigure(self.status_title, text=title)
         c.itemconfigure(self.status_note, text=note)
         self.indicator = ImageTk.PhotoImage(icon("status", self.theme.px(32), color), master=c)
         c.itemconfigure(self.dot, image=self.indicator)
-        self.toggle.set_action(action, "stop" if state in ("running", "stopping") else "play",
+        self.toggle.set_action(action, "stop" if state in ("running", "stopping", "stop_error") else "play",
                                state not in ("starting", "stopping"))
         self.check_button.set_enabled(state in {"running", "external"})
 
@@ -288,7 +289,7 @@ class App:
         def done(result):
             self.busy = False
             if isinstance(result, Exception):
-                self.change_state("error", str(result))
+                self.change_state("stop_error", str(result) or "请点击重试停止。")
                 return
             self.server = self.thread = None
             if close:
