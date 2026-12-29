@@ -252,7 +252,8 @@ def main():
         bank = Bank(resolve_bank(args.bank))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"题库加载失败：{exc}", flush=True)
-        pause_on_error()
+        if not args.check:
+            pause_on_error()
         return 1
     if args.check:
         print(json.dumps({"status": "ok", "questions": len(bank.questions),
