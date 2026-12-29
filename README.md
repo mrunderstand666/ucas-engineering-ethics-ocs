@@ -1,10 +1,10 @@
 <h1 align="center">国科大工程伦理 · OCS 本地题库</h1>
 
 <p align="center">
-  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/latest"><img alt="最新版本标签" src="https://flat.badgen.net/github/tag/mrunderstand666/ucas-engineering-ethics-ocs?color=245BDB&amp;labelColor=253654&amp;label=release"></a>
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/latest"><img alt="最新正式版" src="https://img.shields.io/github/v/release/mrunderstand666/ucas-engineering-ethics-ocs?display_name=tag&amp;style=flat-square&amp;label=release&amp;labelColor=253654&amp;color=245BDB&amp;cacheSeconds=300"></a>
   <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases" title="所有版本的发布附件累计下载次数"><img alt="发布附件累计下载量" src="https://flat.badgen.net/github/assets-dl/mrunderstand666/ucas-engineering-ethics-ocs/total?color=2857A0&amp;labelColor=253654"></a>
   <a href="#快速开始"><img alt="支持平台 Windows x64" src="https://flat.badgen.net/badge/platform/Windows%20x64/345A9B?labelColor=253654"></a>
-  <a href="LICENSE" title="主分支与 v1.2.1 原创代码 · MIT + NO CLAUDE"><img alt="MITNC-1.0 许可证" src="https://flat.badgen.net/badge/license/MITNC-1.0/536580?labelColor=253654"></a>
+  <a href="LICENSE" title="主分支原创代码 · MIT + NO CLAUDE"><img alt="MITNC-1.0 许可证" src="https://flat.badgen.net/badge/license/MITNC-1.0/536580?labelColor=253654"></a>
 </p>
 
 <p align="center">
@@ -13,11 +13,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.1/OCS-Local-Question-Bank-v1.2.1-windows-x64.exe"><img src="docs/assets/download-windows.svg" width="222" alt="下载 Windows x64 单文件版 v1.2.1"></a>
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.1/OCS-Local-Question-Bank-v1.2.1-windows-x64.exe"><img src="docs/assets/download-windows.svg" width="222" alt="下载最新版 Windows x64 单文件版"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/tag/v1.2.1">v1.2.1</a>　·　<a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases">所有版本</a>　·　<a href="CHANGELOG.md">更新记录</a>
+  <a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/latest">最新版本</a>　·　<a href="https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases">所有版本</a>　·　<a href="CHANGELOG.md">更新记录</a>
 </p>
 
 <p align="center">
