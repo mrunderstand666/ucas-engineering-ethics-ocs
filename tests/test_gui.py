@@ -98,6 +98,27 @@ class AppTests(unittest.TestCase):
             app.copy_button.invoke()
         self.assertIn("剪贴板不可用", app.notice.cget("text"))
 
+    def test_help_window_fits_high_dpi_screen(self):
+        with patch.object(self.root, "winfo_screenwidth", return_value=2560), \
+                patch.object(self.root, "winfo_screenheight", return_value=1440), \
+                patch.object(self.root, "winfo_fpixels", return_value=216):
+            self.app = App(self.root, 0)
+            self.root.after_cancel(self.app.start_timer)
+            with patch.object(tk.Toplevel, "winfo_screenwidth", return_value=2560), \
+                    patch.object(tk.Toplevel, "winfo_screenheight", return_value=1440), \
+                    patch.object(tk.Toplevel, "geometry") as geometry:
+                self.app.show_help()
+            win = next(w for w in self.root.winfo_children() if isinstance(w, tk.Toplevel))
+            size, x, y = geometry.call_args.args[0].split("+")
+            width, height = map(int, size.split("x"))
+            self.assertGreaterEqual(int(x), 0)
+            self.assertGreaterEqual(int(y), 0)
+            self.assertLessEqual(int(x) + width, 2560)
+            self.assertLessEqual(int(y) + height + self.app.theme.px(70), 1440)
+            self.assertLessEqual(win.minsize()[0], width)
+            self.assertLessEqual(win.minsize()[1], height)
+            win.destroy()
+
     def test_confirm_or_cancel_exit(self):
         app = self.launch()
         app.announce("服务已启动。")

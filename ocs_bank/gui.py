@@ -440,12 +440,15 @@ class App:
             if '": ' in line:
                 text.tag_add("key", f"{n}.0", f"{n}.{line.index(':')}")
         text.configure(state="disabled")
-        w, h = p(690), p(618)
-        win.minsize(p(580), p(440))
-        x = min(max(0, self.root.winfo_rootx() + (self.root.winfo_width() - w) // 2),
-                win.winfo_screenwidth() - w)
-        y = min(max(0, self.root.winfo_rooty() + (self.root.winfo_height() - h) // 2),
-                win.winfo_screenheight() - h - p(70))
+        # Fit the dialog before centering it so the scaled bottom margin still fits.
+        available_w = win.winfo_screenwidth()
+        available_h = max(1, win.winfo_screenheight() - p(70))
+        w, h = min(p(690), available_w), min(p(618), available_h)
+        win.minsize(min(p(580), w), min(p(440), h))
+        x = self.root.winfo_rootx() + (self.root.winfo_width() - w) // 2
+        y = self.root.winfo_rooty() + (self.root.winfo_height() - h) // 2
+        x = max(0, min(x, available_w - w))
+        y = max(0, min(y, available_h - h))
         win.geometry(f"{w}x{h}+{x}+{y}")
         win.grab_set()
         win.focus_set()
