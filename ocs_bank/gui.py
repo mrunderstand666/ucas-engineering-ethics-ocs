@@ -188,6 +188,8 @@ class App:
             self.notice_timer = self.root.after(8000, lambda: self.notice.configure(text=HINT, fg=MUTED))
 
     def change_state(self, state, detail=""):
+        # A pending check belongs only to the current service instance.
+        self.pending_check = None
         self.state = state
         title, note, color, action = {
             "running": ("服务运行中", "仅限本机访问，最小化后服务将继续运行。", "#BAEBFF", "停止服务"),
@@ -325,6 +327,7 @@ class App:
     def check_connection(self):
         if self.state not in {"running", "external"}:
             return
+        check = self.pending_check = object()
         self.check_button.set_enabled(False)
         self.announce("正在检测本机连接和答案…")
         def work():
@@ -341,10 +344,12 @@ class App:
                 raise ValueError("接口已连接，但测试题的答案不匹配。")
             return f"连接正常：{health['questions']} 道题可读取，测试答案正确。"
         def done(result):
-            if self.state in {"running", "external"}:
-                self.check_button.set_enabled(True)
-                self.announce(str(result) if not isinstance(result, Exception) else f"检测失败：{result}",
-                              isinstance(result, Exception))
+            if self.pending_check is not check or self.closed:
+                return
+            self.pending_check = None
+            self.check_button.set_enabled(True)
+            self.announce(str(result) if not isinstance(result, Exception) else f"检测失败：{result}",
+                          isinstance(result, Exception))
         self.background(work, done)
 
     def show_help(self):
