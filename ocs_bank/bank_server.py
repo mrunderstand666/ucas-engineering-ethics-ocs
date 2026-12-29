@@ -7,6 +7,7 @@ import sys
 import unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from string import ascii_uppercase
 from urllib.error import URLError
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import ProxyHandler, build_opener
@@ -26,7 +27,29 @@ def normalize(value):
     return "".join(c.lower() for c in value if c.isalnum())
 
 
+def _normalize_option_labels(value):
+    """Expand label recognition only for a complete A, B, ... sequence in any order."""
+    labels = set()
+    lines = []
+    for line in str(value).splitlines():
+        if not line.strip():
+            continue
+        match = re.match(r"^\s*([A-Za-zＡ-Ｚａ-ｚ])(?=[.、．:：])", line)
+        if not match:
+            return value
+        label = unicodedata.normalize("NFKC", match[1]).upper()
+        labels.add(label)
+        lines.append(label + line[match.end():])
+    if len(labels) < 2 or labels != set(ascii_uppercase[:len(labels)]):
+        return value
+    # A list of dotted names such as a.txt and b.txt can look like labels.
+    if all(re.match(r"^[A-Z][.．][A-Za-zＡ-Ｚａ-ｚ]", line) for line in lines):
+        return value
+    return "\n".join(lines)
+
+
 def option_set(value):
+    value = _normalize_option_labels(value)
     if str(value).strip() in {"", "undefined", "null", "${options}"}:
         return set()
     return {normalize(re.sub(r"^\s*[A-Z][.、．:：]\s*", "", line))
