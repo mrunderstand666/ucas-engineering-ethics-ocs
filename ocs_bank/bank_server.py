@@ -1,5 +1,6 @@
 """Portable, read-only OCS bank server. Runtime dependencies: Python stdlib."""
 import argparse
+import http.client
 import json
 import re
 import socket
@@ -178,12 +179,19 @@ def resolve_bank(explicit=None):
     return BUNDLED_BANK
 
 
+def valid_health(health):
+    return (isinstance(health, dict) and health.get("service") == SERVICE
+            and health.get("status") == "ok" and type(health.get("questions")) is int
+            and health["questions"] > 0)
+
+
 def probe(port):
     try:
         with build_opener(ProxyHandler({})).open(f"http://127.0.0.1:{port}/health", timeout=1) as r:
-            return json.load(r)
-    except (URLError, ValueError, OSError):
+            health = json.load(r)
+    except (http.client.HTTPException, URLError, ValueError, OSError):
         return {}
+    return health if valid_health(health) else {}
 
 
 def pause_on_error():
@@ -222,8 +230,9 @@ def main():
     parser.add_argument("--version", action="version", version=f"%(prog)s v{VERSION}", help="显示程序版本")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--bank", help="指定题库 JSON 文件")
-    parser.add_argument("--check", action="store_true", help="验证题库并退出")
-    parser.add_argument("--stop", action="store_true", help="停止本软件启动的服务")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--check", action="store_true", help="验证题库并退出")
+    actions.add_argument("--stop", action="store_true", help="停止本软件启动的服务")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("端口必须为 1 至 65535。")
@@ -245,7 +254,8 @@ def main():
         bank = Bank(resolve_bank(args.bank))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"题库加载失败：{exc}", flush=True)
-        pause_on_error()
+        if not args.check:
+            pause_on_error()
         return 1
     if args.check:
         print(json.dumps({"status": "ok", "questions": len(bank.questions),

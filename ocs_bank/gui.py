@@ -1,4 +1,5 @@
 """Windows desktop console for the read-only OCS question bank."""
+import http.client
 import json
 import queue
 import sys
@@ -6,18 +7,26 @@ import threading
 import time
 import tkinter as tk
 from tkinter import messagebox, ttk
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import ProxyHandler, build_opener
 
 from PIL import Image, ImageTk
 
-from .bank_server import BUNDLED_BANK, Bank, DEFAULT_PORT, SERVICE, VERSION, make_server, ocs_config, probe
+from .bank_server import (BUNDLED_BANK, Bank, DEFAULT_PORT, SERVICE, VERSION,
+                          make_server, ocs_config, probe, valid_health)
 from .ui import ASSETS, BG, BLUE, ERROR, FIELD, INK, LINE, MUTED, NAVY, WHITE
-from .ui import Action, Panel, Theme, icon, surface
+from .ui import WINDOW_HEIGHT, WINDOW_WIDTH, Action, Panel, Theme, icon, surface
 
 
 TITLE = "OCS 本地题库"
 HINT = "首次使用请先复制配置"
+EXTERNAL_STATES = {"external", "unreachable", "occupied"}
+CHECKABLE_STATES = EXTERNAL_STATES | {"running"}
+
+
+class UnrecognizedService(ValueError):
+    """The port responded, but its health response does not identify our service."""
 
 
 class ActivityBank(Bank):
@@ -53,11 +62,11 @@ class App:
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.icon = ImageTk.PhotoImage(icon("brand", p(32)), master=root)
         root.iconphoto(True, self.icon)
-        root.geometry(f"{p(824)}x{p(620)}")
+        root.geometry(f"{p(WINDOW_WIDTH)}x{p(WINDOW_HEIGHT)}")
         self.build()
         root.minsize(p(720), p(604))
-        root.after(80, self.drain)
-        root.after(200, self.start)
+        self.drain_timer = root.after(80, self.drain)
+        self.start_timer = root.after(200, self.start)
 
     def build(self):
         t = self.theme
@@ -188,6 +197,8 @@ class App:
             self.notice_timer = self.root.after(8000, lambda: self.notice.configure(text=HINT, fg=MUTED))
 
     def change_state(self, state, detail=""):
+        # A pending check belongs only to the current service instance.
+        self.pending_check = None
         self.state = state
         title, note, color, action = {
             "running": ("服务运行中", "仅限本机访问，最小化后服务将继续运行。", "#BAEBFF", "停止服务"),
@@ -195,16 +206,19 @@ class App:
             "starting": ("正在启动…", "正在加载内置题库并准备查询接口。", "#FFCF77", "正在启动…"),
             "stopping": ("正在停止…", "正在释放查询端口，请稍候。", "#FFCF77", "正在停止…"),
             "external": ("已有题库服务运行", "请先关闭原服务，再回到此窗口重试。", "#FFCF77", "重试启动"),
+            "unreachable": ("原服务连接失败", "请检查原服务，或点击“重试启动”。", "#FF9F9A", "重试启动"),
+            "occupied": ("端口未提供题库服务", "请检查占用端口的程序，然后重试。", "#FF9F9A", "重试启动"),
             "error": ("服务未能启动", detail, "#FF9F9A", "重试启动"),
+            "stop_error": ("服务未能停止", detail, "#FF9F9A", "重试停止"),
         }[state]
         c = self.banner
         c.itemconfigure(self.status_title, text=title)
         c.itemconfigure(self.status_note, text=note)
         self.indicator = ImageTk.PhotoImage(icon("status", self.theme.px(32), color), master=c)
         c.itemconfigure(self.dot, image=self.indicator)
-        self.toggle.set_action(action, "stop" if state in ("running", "stopping") else "play",
+        self.toggle.set_action(action, "stop" if state in ("running", "stopping", "stop_error") else "play",
                                state not in ("starting", "stopping"))
-        self.check_button.set_enabled(state in {"running", "external"})
+        self.check_button.set_enabled(state in CHECKABLE_STATES)
 
     def refresh_activity(self):
         with self.bank.lock:
@@ -227,6 +241,7 @@ class App:
         threading.Thread(target=run, daemon=True).start()
 
     def drain(self):
+        self.drain_timer = None
         if self.closed:
             return
         while not self.messages.empty():
@@ -239,11 +254,12 @@ class App:
             self.server.server_close()
             self.server = self.thread = None
             self.change_state("error", "服务意外结束，请点击重试启动。")
-        self.root.after(150, self.drain)
+        self.drain_timer = self.root.after(150, self.drain)
 
     def start(self):
         if self.busy or self.server:
             return
+        retry_external = self.state in EXTERNAL_STATES
         self.busy = True
         self.change_state("starting")
         def work():
@@ -252,6 +268,8 @@ class App:
             except OSError as exc:
                 if probe(self.port).get("service") == SERVICE:
                     return "external"
+                if retry_external:
+                    return "occupied"
                 raise RuntimeError(f"端口 {self.port} 不可用，请检查端口占用后重试。") from exc
             thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.15}, daemon=True)
             thread.start()
@@ -262,6 +280,11 @@ class App:
                 self.change_state("error", str(result))
             elif result == "external":
                 self.change_state("external")
+                if retry_external:
+                    self.announce("已识别到原服务，可点击“检测连接”确认。")
+            elif result == "occupied":
+                self.change_state("occupied")
+                self.announce(f"端口 {self.port} 不可用，请检查端口占用。", error=True)
             else:
                 self.server, self.thread = result
                 self.change_state("running")
@@ -274,8 +297,7 @@ class App:
             return
         if not self.server:
             if close:
-                self.closed = True
-                self.root.destroy()
+                self._destroy()
             return
         self.busy = True
         self.change_state("stopping")
@@ -286,12 +308,11 @@ class App:
         def done(result):
             self.busy = False
             if isinstance(result, Exception):
-                self.change_state("error", str(result))
+                self.change_state("stop_error", str(result) or "请点击重试停止。")
                 return
             self.server = self.thread = None
             if close:
-                self.closed = True
-                self.root.destroy()
+                self._destroy()
             else:
                 self.change_state("stopped")
                 self.announce("服务已停止，可以随时再次启动。")
@@ -323,17 +344,24 @@ class App:
         return self.copy_text(self.address.get(), "查询地址已复制。")
 
     def check_connection(self):
-        if self.state not in {"running", "external"}:
+        if self.state not in CHECKABLE_STATES:
             return
+        check = self.pending_check = object()
+        service_verified = False
         self.check_button.set_enabled(False)
         self.announce("正在检测本机连接和答案…")
         def work():
+            nonlocal service_verified
             opener = build_opener(ProxyHandler({}))
             q = next(q for q in self.bank.questions if q["id"] == "53546")
-            with opener.open(f"http://127.0.0.1:{self.port}/health", timeout=3) as response:
-                health = json.load(response)
-            if health.get("service") != SERVICE:
-                raise ValueError("此端口运行的不是本题库服务。")
+            try:
+                with opener.open(f"http://127.0.0.1:{self.port}/health", timeout=3) as response:
+                    health = json.load(response)
+            except (ValueError, http.client.HTTPException, HTTPError) as exc:
+                raise UnrecognizedService("无法识别此端口的健康检查响应。") from exc
+            if not valid_health(health):
+                raise UnrecognizedService("此端口未返回有效的题库服务状态。")
+            service_verified = True
             params = urlencode({"title": q["question"], "type": q["type"]})
             with opener.open(f"http://127.0.0.1:{self.port}/search?{params}", timeout=3) as response:
                 result = json.load(response)
@@ -341,10 +369,19 @@ class App:
                 raise ValueError("接口已连接，但测试题的答案不匹配。")
             return f"连接正常：{health['questions']} 道题可读取，测试答案正确。"
         def done(result):
-            if self.state in {"running", "external"}:
-                self.check_button.set_enabled(True)
-                self.announce(str(result) if not isinstance(result, Exception) else f"检测失败：{result}",
-                              isinstance(result, Exception))
+            if self.pending_check is not check or self.closed:
+                return
+            self.pending_check = None
+            if self.state in EXTERNAL_STATES:
+                if isinstance(result, UnrecognizedService):
+                    self.change_state("occupied")
+                elif isinstance(result, OSError) and not isinstance(result, HTTPError):
+                    self.change_state("unreachable")
+                elif service_verified or not isinstance(result, Exception):
+                    self.change_state("external")
+            self.check_button.set_enabled(True)
+            self.announce(str(result) if not isinstance(result, Exception) else f"检测失败：{result}",
+                          isinstance(result, Exception))
         self.background(work, done)
 
     def show_help(self):
@@ -406,16 +443,28 @@ class App:
             if '": ' in line:
                 text.tag_add("key", f"{n}.0", f"{n}.{line.index(':')}")
         text.configure(state="disabled")
-        w, h = p(690), p(618)
-        win.minsize(p(580), p(440))
-        x = min(max(0, self.root.winfo_rootx() + (self.root.winfo_width() - w) // 2),
-                win.winfo_screenwidth() - w)
-        y = min(max(0, self.root.winfo_rooty() + (self.root.winfo_height() - h) // 2),
-                win.winfo_screenheight() - h - p(70))
+        # Fit the dialog before centering it so the scaled bottom margin still fits.
+        available_w = win.winfo_screenwidth()
+        available_h = max(1, win.winfo_screenheight() - p(70))
+        w, h = min(p(690), available_w), min(p(618), available_h)
+        win.minsize(min(p(580), w), min(p(440), h))
+        x = self.root.winfo_rootx() + (self.root.winfo_width() - w) // 2
+        y = self.root.winfo_rooty() + (self.root.winfo_height() - h) // 2
+        x = max(0, min(x, available_w - w))
+        y = max(0, min(y, available_h - h))
         win.geometry(f"{w}x{h}+{x}+{y}")
         win.grab_set()
         win.focus_set()
 
+    def _destroy(self):
+        self.closed = True
+        self.pending_check = None
+        for timer in (self.start_timer, self.drain_timer, self.notice_timer):
+            if timer is not None:
+                self.root.after_cancel(timer)
+        # Finish pending Tk theme changes before the widgets disappear.
+        self.root.update_idletasks()
+        self.root.destroy()
 
     def close(self):
         if self.busy:
@@ -425,8 +474,7 @@ class App:
             if messagebox.askyesno("退出题库服务？", "退出后 OCS 将无法查询这份本地题库。\n\n需要继续使用时，可以最小化本窗口。\n确定停止服务并退出吗？", parent=self.root):
                 self.stop(close=True)
         else:
-            self.closed = True
-            self.root.destroy()
+            self._destroy()
 
 
 def main():
