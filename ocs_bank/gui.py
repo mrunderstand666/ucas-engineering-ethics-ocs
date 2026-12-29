@@ -56,8 +56,8 @@ class App:
         root.geometry(f"{p(WINDOW_WIDTH)}x{p(WINDOW_HEIGHT)}")
         self.build()
         root.minsize(p(720), p(604))
-        root.after(80, self.drain)
-        root.after(200, self.start)
+        self.drain_timer = root.after(80, self.drain)
+        self.start_timer = root.after(200, self.start)
 
     def build(self):
         t = self.theme
@@ -197,6 +197,7 @@ class App:
             "starting": ("正在启动…", "正在加载内置题库并准备查询接口。", "#FFCF77", "正在启动…"),
             "stopping": ("正在停止…", "正在释放查询端口，请稍候。", "#FFCF77", "正在停止…"),
             "external": ("已有题库服务运行", "请先关闭原服务，再回到此窗口重试。", "#FFCF77", "重试启动"),
+            "unreachable": ("原服务连接失败", "请检查原服务，或点击“重试启动”。", "#FF9F9A", "重试启动"),
             "error": ("服务未能启动", detail, "#FF9F9A", "重试启动"),
             "stop_error": ("服务未能停止", detail, "#FF9F9A", "重试停止"),
         }[state]
@@ -207,7 +208,7 @@ class App:
         c.itemconfigure(self.dot, image=self.indicator)
         self.toggle.set_action(action, "stop" if state in ("running", "stopping", "stop_error") else "play",
                                state not in ("starting", "stopping"))
-        self.check_button.set_enabled(state in {"running", "external"})
+        self.check_button.set_enabled(state in {"running", "external", "unreachable"})
 
     def refresh_activity(self):
         with self.bank.lock:
@@ -230,6 +231,7 @@ class App:
         threading.Thread(target=run, daemon=True).start()
 
     def drain(self):
+        self.drain_timer = None
         if self.closed:
             return
         while not self.messages.empty():
@@ -242,7 +244,7 @@ class App:
             self.server.server_close()
             self.server = self.thread = None
             self.change_state("error", "服务意外结束，请点击重试启动。")
-        self.root.after(150, self.drain)
+        self.drain_timer = self.root.after(150, self.drain)
 
     def start(self):
         if self.busy or self.server:
@@ -277,8 +279,7 @@ class App:
             return
         if not self.server:
             if close:
-                self.closed = True
-                self.root.destroy()
+                self._destroy()
             return
         self.busy = True
         self.change_state("stopping")
@@ -293,8 +294,7 @@ class App:
                 return
             self.server = self.thread = None
             if close:
-                self.closed = True
-                self.root.destroy()
+                self._destroy()
             else:
                 self.change_state("stopped")
                 self.announce("服务已停止，可以随时再次启动。")
@@ -326,7 +326,7 @@ class App:
         return self.copy_text(self.address.get(), "查询地址已复制。")
 
     def check_connection(self):
-        if self.state not in {"running", "external"}:
+        if self.state not in {"running", "external", "unreachable"}:
             return
         check = self.pending_check = object()
         self.check_button.set_enabled(False)
@@ -348,6 +348,10 @@ class App:
             if self.pending_check is not check or self.closed:
                 return
             self.pending_check = None
+            if self.state == "external" and isinstance(result, OSError):
+                self.change_state("unreachable")
+            elif self.state == "unreachable" and not isinstance(result, Exception):
+                self.change_state("external")
             self.check_button.set_enabled(True)
             self.announce(str(result) if not isinstance(result, Exception) else f"检测失败：{result}",
                           isinstance(result, Exception))
@@ -422,6 +426,15 @@ class App:
         win.grab_set()
         win.focus_set()
 
+    def _destroy(self):
+        self.closed = True
+        self.pending_check = None
+        for timer in (self.start_timer, self.drain_timer, self.notice_timer):
+            if timer is not None:
+                self.root.after_cancel(timer)
+        # Finish pending Tk theme changes before the widgets disappear.
+        self.root.update_idletasks()
+        self.root.destroy()
 
     def close(self):
         if self.busy:
@@ -431,8 +444,7 @@ class App:
             if messagebox.askyesno("退出题库服务？", "退出后 OCS 将无法查询这份本地题库。\n\n需要继续使用时，可以最小化本窗口。\n确定停止服务并退出吗？", parent=self.root):
                 self.stop(close=True)
         else:
-            self.closed = True
-            self.root.destroy()
+            self._destroy()
 
 
 def main():

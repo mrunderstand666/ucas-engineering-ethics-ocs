@@ -36,6 +36,7 @@ class AppTests(unittest.TestCase):
             self.app.server.shutdown()
             self.app.server.server_close()
         if self.app is None or not self.app.closed:
+            self.root.update_idletasks()
             self.root.destroy()
 
     def wait_for(self, condition):
@@ -99,12 +100,53 @@ class AppTests(unittest.TestCase):
 
     def test_confirm_or_cancel_exit(self):
         app = self.launch()
+        app.announce("服务已启动。")
         with patch("ocs_bank.gui.messagebox.askyesno", side_effect=[False, True]):
             app.close()
             self.assertEqual(probe(app.port)["service"], SERVICE)
+            self.assertIn(app.notice_timer, self.root.tk.call("after", "info"))
             app.close()
             self.wait_for(lambda: app.closed)
         self.assertIsNone(app.server)
+        self.assertFalse(self.root.tk.call("after", "info"))
+
+    def test_close_before_start_cancels_only_app_timers(self):
+        other = self.root.tk.call("after", 60000, "set unrelated 1")
+        self.addCleanup(self.root.tk.call, "after", "cancel", other)
+        self.app = App(self.root, 0)
+        self.app.announce("准备启动")
+        self.app.close()
+        self.assertEqual(self.root.tk.call("after", "info"), (other,))
+
+    def test_external_service_disconnect_and_retry(self):
+        with make_server(Bank(BUNDLED_BANK), 0) as other:
+            threading.Thread(target=other.serve_forever, daemon=True).start()
+            try:
+                self.app = app = App(self.root, other.server_port)
+                self.wait_for(lambda: app.state == "external")
+            finally:
+                other.shutdown()
+        app.check_button.invoke()
+        self.wait_for(lambda: app.pending_check is None)
+        self.assertEqual(app.banner.itemcget(app.status_title, "text"), "原服务连接失败")
+        self.assertEqual(app.toggle.caption, "重试启动")
+        self.assertIsNone(app.server)
+        app.toggle.invoke()
+        self.wait_for(lambda: app.state == "running")
+        self.assertEqual(probe(app.port)["service"], SERVICE)
+
+    def test_external_check_can_recover_without_taking_over(self):
+        self.app = app = App(self.root, 0)
+        app.change_state("external")
+        with patch.object(app, "background") as background:
+            for result, expected in ((ConnectionRefusedError(), "unreachable"),
+                                     ("连接正常", "external"),
+                                     (ValueError("检测数据异常"), "external")):
+                app.check_button.invoke()
+                background.call_args.args[1](result)
+                self.assertEqual(app.state, expected)
+                self.assertIsNone(app.server)
+                self.assertEqual(app.check_button["state"], "normal")
 
     def test_close_does_not_stop_another_instance(self):
         other = make_server(Bank(BUNDLED_BANK), 0)
@@ -116,6 +158,7 @@ class AppTests(unittest.TestCase):
         self.assertIsNone(self.app.server)
         self.app.close()
         self.assertTrue(self.app.closed)
+        self.assertFalse(self.root.tk.call("after", "info"))
         self.assertEqual(probe(other.server_port)["service"], SERVICE)
 
 

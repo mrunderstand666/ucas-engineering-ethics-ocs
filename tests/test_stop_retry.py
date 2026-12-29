@@ -18,8 +18,8 @@ class StopRetryTests(unittest.TestCase):
         except tk.TclError as exc:
             self.skipTest(f"Tk display unavailable: {exc}")
         root.withdraw()
-        self.addCleanup(root.destroy)
         app = App(root)
+        self.addCleanup(app._destroy)
         for timer in root.tk.call("after", "info"):
             root.after_cancel(timer)
 

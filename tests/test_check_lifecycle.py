@@ -18,8 +18,8 @@ class CheckLifecycleTests(unittest.TestCase):
         except tk.TclError as exc:
             self.skipTest(f"Tk display unavailable: {exc}")
         root.withdraw()
-        self.addCleanup(root.destroy)
         self.app = App(root)
+        self.addCleanup(self.app._destroy)
         for timer in root.tk.call("after", "info"):
             root.after_cancel(timer)
 
