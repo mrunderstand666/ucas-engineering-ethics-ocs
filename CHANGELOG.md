@@ -1,12 +1,24 @@
 # 更新记录
 
-## 未发布
+## v1.2.1 — 2026-12-29
+
+**升级方式**　退出旧版，下载并运行 [Windows x64 单文件版](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.1/OCS-Local-Question-Bank-v1.2.1-windows-x64.exe)。已有 OCS 配置可以沿用。内置题库与 v1.1.0、v1.2.0 逐字节一致，仍含 39 个章节测验、150 道题，匹配规则不变。
+
+### 服务与窗口
+
+- 修复双窗口状态提示。检测连接时可区分原服务失联、端口被其他程序占用和查询失败。重试识别到原服务后会清除旧错误。
+- 服务切换后忽略过期的检测结果。停止失败时保留原实例，允许重试停止。关闭窗口时清理待执行的回调。
+- 按屏幕宽度限制竖屏下的主窗口缩放。高缩放时先限制帮助窗口尺寸，再计算打开位置。
+- 统一启动和手动检测的健康响应校验，处理响应截断、超时和无效数据。命令行的 `--check` 与 `--stop` 互斥，校验失败时直接返回非零退出码。
+
+### 使用与开发
 
 - [项目首页](README.md)集中展示下载、界面预览和快速开始。详细配置与常见问题见[使用指南](docs/usage.md)，接口参数和匹配规则见 [HTTP 接口](docs/api.md)。
 - 主分支将程序、图标和题库集中到 [`ocs_bank/`](ocs_bank/)。在仓库根目录运行 `python -m ocs_bank` 启动窗口，运行 `python -m ocs_bank.bank_server --check` 检查题库。
 - 界面截图和发布验证记录移至 [`docs/`](docs/)。测试归入 [`tests/`](tests/)，新增内置题库定位和外部题库优先级测试。
 - Windows 构建入口移至 [`scripts/build.ps1`](scripts/build.ps1)，在项目根目录的 `dist/` 下只生成一个 EXE。详见[开发与测试](docs/development.md)和 [Windows 打包指南](docs/build.md)。
-- 主分支原创代码由 MIT 改用 [MITNC-1.0](LICENSE)。[v1.1.0](docs/usage.md#许可与反馈) 仍采用 MIT。
+- 新增分类反馈表单、[贡献指南](.github/CONTRIBUTING.md)和 PR 模板。
+- Windows x64 上使用 Python 3.12 和 3.13 各通过 27 项单元测试。两个 EXE 实例接管端口前后的查询均与旧版题库一致。详见[发布验证记录](docs/validation/v1.2.1.json)和 [PR #28](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/pull/28)。
 
 ## v1.2.0 — 2026-12-27
 

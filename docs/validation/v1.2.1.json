@@ -1,0 +1,32 @@
+{
+  "version": "1.2.1",
+  "platform": "Windows x64",
+  "checks": {
+    "original_bank_preserved": true,
+    "bank_identical_to_v1_1_0_and_v1_2_0_source_and_exe": true,
+    "matching_and_ocs_config_unchanged": true,
+    "exe_http_all_answers_and_unknown": true,
+    "exe_health_and_server_version": true,
+    "exe_ocs_config_and_head": true,
+    "exe_version_resources": true,
+    "exe_start_stop_restart_and_confirm_exit": true,
+    "exe_external_service_recovery_and_port_takeover": true,
+    "exe_exit_releases_port": true,
+    "gui_source_copy_address_and_config_mock_clipboard": true,
+    "gui_source_help_and_clipboard_failure": true
+  },
+  "unittest_passed": 27,
+  "python_versions_tested": ["3.12.12", "3.13.9"],
+  "cli_cases_per_python_version": 47,
+  "service_transition_checks": 29,
+  "simulated_help_window_cases": 352,
+  "simulated_main_window_cases": 224,
+  "questions_verified": 150,
+  "exe_queries_before_and_after_takeover": [600, 600],
+  "additional_response_fields_verified": 750,
+  "browser_course_page_e2e_tested": false,
+  "exe": {
+    "name": "OCS-Local-Question-Bank-v1.2.1-windows-x64.exe",
+    "bytes": 21374312
+  }
+}
