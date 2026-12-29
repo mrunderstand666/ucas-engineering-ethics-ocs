@@ -1,5 +1,6 @@
 """Portable, read-only OCS bank server. Runtime dependencies: Python stdlib."""
 import argparse
+import http.client
 import json
 import re
 import socket
@@ -181,9 +182,14 @@ def resolve_bank(explicit=None):
 def probe(port):
     try:
         with build_opener(ProxyHandler({})).open(f"http://127.0.0.1:{port}/health", timeout=1) as r:
-            return json.load(r)
-    except (URLError, ValueError, OSError):
+            health = json.load(r)
+    except (http.client.HTTPException, URLError, ValueError, OSError):
         return {}
+    if (not isinstance(health, dict) or health.get("service") != SERVICE
+            or health.get("status") != "ok" or type(health.get("questions")) is not int
+            or health["questions"] < 1):
+        return {}
+    return health
 
 
 def pause_on_error():
