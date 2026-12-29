@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [开发与测试](development.md) · [发布记录](../CHANGELOG.md)
 
-本文适用于 `main` 分支。从发布页下载的旧版源码请使用对应版本的构建说明，例如 [v1.2.0 测试与打包](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.0/README.md#测试与打包)。
+本文适用于 v1.2.1 和当前 `main` 分支。从发布页下载的旧版源码请使用对应版本的构建说明，例如 [v1.2.0 测试与打包](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.0/README.md#测试与打包)。
 
 ## 构建环境
 
@@ -24,6 +24,6 @@
 
 ## 运行打包后的程序
 
-构建完成后，`dist/` 目录下会生成一个可独立运行的 EXE。以 v1.2.0 为例，文件名为 `OCS-Local-Question-Bank-v1.2.0-windows-x64.exe`。
+构建完成后，`dist/` 目录下会生成一个可独立运行的 EXE。v1.2.1 的文件名为 `OCS-Local-Question-Bank-v1.2.1-windows-x64.exe`。
 
 退出正在运行的题库程序，再双击新生成的 EXE。确认窗口能显示背景图、题目数量与打包的题库一致（默认 150 道），点击“检测连接”检查本机查询。

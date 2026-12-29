@@ -51,4 +51,4 @@ body:
     attributes:
       label: 题库版本
       description: 可从主窗口底部或 EXE 文件名查看。使用自定义题库时请注明。
-      placeholder: "例如 v1.2.0，内置题库"
+      placeholder: "例如 v1.2.1，内置题库"

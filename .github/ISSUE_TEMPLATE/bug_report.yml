@@ -29,7 +29,7 @@ body:
     attributes:
       label: 题库版本与运行环境
       description: 版本号见主窗口底部或 EXE 文件名。涉及 OCS 时请补充浏览器和 OCS 版本。
-      placeholder: "例如 v1.2.0，Windows 11 x64，单文件版"
+      placeholder: "例如 v1.2.1，Windows 11 x64，单文件版"
     validations:
       required: true
   - type: textarea

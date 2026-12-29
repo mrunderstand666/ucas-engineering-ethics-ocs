@@ -4,7 +4,7 @@
 
 ## 从源码运行
 
-以下命令适用于 `main` 分支，以 Windows x64、Python 3.12 和 PowerShell 为例。若使用发布页的源码压缩包，请按对应版本的说明操作，见 [v1.2.0 使用说明](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.0/README.md#从源码运行)。
+以下命令适用于 v1.2.1 和当前 `main` 分支，以 Windows x64、Python 3.12 和 PowerShell 为例。旧版源码的目录结构不同，请参考对应版本的说明，例如 [v1.2.0 使用说明](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.0/README.md#从源码运行)。
 
 ```powershell
 git clone https://github.com/mrunderstand666/ucas-engineering-ethics-ocs.git
@@ -35,6 +35,8 @@ python -m ocs_bank.bank_server --bank .\ocs_bank\data\seed.json --port 18651
 
 通过 `--bank` 可以指定其他 JSON 题库。省略时，命令行服务沿用旧版规则，优先读取项目根目录上一级的 `题库.json`，找不到时使用内置题库。图形界面始终使用内置题库。
 
+`--check` 只校验题库，成功返回 0，加载失败返回 1，无需按回车。`--check` 与 `--stop` 不能同时使用，同时指定时返回 2。
+
 按 Ctrl+C 可停止命令行服务。在 Windows 上，也可在另一个终端进入项目根目录，运行 `python -m ocs_bank.bank_server --stop --port 18651`。图形界面请使用“停止服务”按钮。
 
 ## 运行测试
@@ -50,6 +52,11 @@ python -m ocs_bank.bank_server --bank .\ocs_bank\data\seed.json --port 18651
 | [`test_bank.py`](../tests/test_bank.py) | 逐题查询、题干规范化、选项匹配、歧义和 HTTP 请求 |
 | [`test_gui.py`](../tests/test_gui.py) | 服务启停、查询统计、配置复制、帮助窗口和退出确认 |
 | [`test_paths.py`](../tests/test_paths.py) | 内置题库定位和外部题库的读取优先级 |
+| [`test_cli_actions.py`](../tests/test_cli_actions.py)、[`test_cli_check_exit.py`](../tests/test_cli_check_exit.py) | 命令行操作互斥、校验失败的退出码与交互行为 |
+| [`test_health_probe.py`](../tests/test_health_probe.py) | 端口占用时对异常健康响应的处理 |
+| [`test_check_lifecycle.py`](../tests/test_check_lifecycle.py) | 过期检测结果、外部服务切换、断连和恢复 |
+| [`test_stop_retry.py`](../tests/test_stop_retry.py) | 停止服务失败后的重试 |
+| [`test_window_bounds.py`](../tests/test_window_bounds.py) | 横屏和竖屏下的主窗口尺寸 |
 
 测试使用临时端口。窗口测试中的复制操作使用模拟剪贴板。若要验证浏览器端的配置，请按[接入 OCS](usage.md#接入-ocs)手动检查。
 

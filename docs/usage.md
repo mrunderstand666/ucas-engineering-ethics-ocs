@@ -4,7 +4,7 @@
 
 ## 启动与连接
 
-1. 先退出旧版，再双击下载的 EXE。Windows x64 单文件版无需安装 Python。v1.2.0 的 EXE 未做代码签名。
+1. 先退出旧版，再双击下载的 EXE。Windows x64 单文件版无需安装 Python。v1.2.1 的 EXE 未做代码签名。
 2. 等待[主窗口](screenshots/main-hd.png)显示“服务运行中”，点击“检测连接”。程序会检查本机服务并查询一道测试题。
 3. 首次使用时，按下方步骤接入 OCS。已配置 `http://127.0.0.1:18651/search` 的用户可继续使用原配置。
 
@@ -77,7 +77,13 @@
 
 ### 为什么显示“已有题库服务运行”或端口占用？
 
-图形界面固定使用 `18651` 端口。请先退出旧版或占用该端口的程序，再点击“重试启动”。开发者可为[命令行服务](development.md#命令行服务)指定其他端口，并同步修改 OCS 配置。
+图形界面固定使用 `18651` 端口。打开多个窗口时，只有一个窗口提供查询服务。
+
+- **已有题库服务运行**　可以继续使用原窗口。若要切换到新窗口，请先停止原服务，再在新窗口点击“重试启动”。
+- **原服务连接失败**　原服务恢复后，点击“检测连接”重新检查。若原服务已经退出，点击“重试启动”即可在当前窗口启动服务。
+- **端口未提供题库服务**　请检查占用端口的程序，确认端口可用后重试。开发者也可为[命令行服务](development.md#命令行服务)指定其他端口，并同步修改 OCS 配置。
+
+如果显示“服务未能停止”，请点击“重试停止”。确认服务已经停止后再切换窗口。
 
 ### 为什么有题目但没有返回答案？
 
@@ -101,7 +107,7 @@
 
 ## 许可与反馈
 
-主分支和 [v1.2.0](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.0/LICENSE) 的原创程序代码采用 [MITNC-1.0（MIT + NO CLAUDE）](../LICENSE)。第 2 条将 Anthropic 及条款所列的相关方排除在授权范围外。再分发时须保留版权声明、许可声明和第 2 条的限制。
+主分支、[v1.2.1](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.1/LICENSE) 和 [v1.2.0](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.2.0/LICENSE) 的原创程序代码采用 [MITNC-1.0（MIT + NO CLAUDE）](../LICENSE)。第 2 条将 Anthropic 及条款所列的相关方排除在授权范围外。再分发时须保留版权声明、许可声明和第 2 条的限制。
 
 [v1.1.0](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/v1.1.0/LICENSE) 的原创程序代码仍采用 MIT。此前按 [MIT 许可证](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/blob/43acd9b6107a13ec9618b5f09b79a962c91867dc/LICENSE) 取得的 v1.2.0 副本保留原授权。
 
@@ -109,4 +115,4 @@
 
 [反馈问题](https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/issues)时，请提供软件版本、界面提示和脱敏后的复现步骤。请勿上传 Cookie、课程登录链接、账号口令或其他题库的密钥。
 
-[exe]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.0/OCS-Local-Question-Bank-v1.2.0-windows-x64.exe
+[exe]: https://github.com/mrunderstand666/ucas-engineering-ethics-ocs/releases/download/v1.2.1/OCS-Local-Question-Bank-v1.2.1-windows-x64.exe
