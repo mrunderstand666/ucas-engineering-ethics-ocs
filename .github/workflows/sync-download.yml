@@ -1,0 +1,66 @@
+name: 同步最新版 Windows 下载链接
+
+on:
+  release:
+    types: [published, released, edited, unpublished, deleted]
+  workflow_dispatch:
+
+concurrency:
+  group: sync-windows-download
+
+jobs:
+  sync:
+    if: github.repository == 'mrunderstand666/ucas-engineering-ethics-ocs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: main
+
+      - name: 核对最新正式版及其 Windows x64 附件
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/latest.json"
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          release = json.loads((Path(os.environ["RUNNER_TEMP"]) / "latest.json").read_bytes())
+          tag = release["tag_name"]
+          if release["draft"] or release["prerelease"] or not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+              raise SystemExit("最新版本不是有效的正式版标签，保留原链接。")
+
+          prefix = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/"
+          name = f"OCS-Local-Question-Bank-{tag}-windows-x64.exe"
+          url = f"{prefix}{tag}/{name}"
+          if not any(a["name"] == name and a["state"] == "uploaded" and a["size"] > 0
+                     and a["browser_download_url"] == url for a in release["assets"]):
+              raise SystemExit(f"找不到完整的 {name}，请上传后重新运行。")
+
+          link = re.escape(prefix) + r"(v[0-9]+\.[0-9]+\.[0-9]+)/OCS-Local-Question-Bank-\1-windows-x64\.exe"
+          for path in (Path("README.md"), Path("docs/usage.md")):
+              text = path.read_text(encoding="utf-8")
+              updated, count = re.subn(link, url, text)
+              if count != 1:
+                  raise SystemExit(f"{path} 中应当只有一个 Windows 下载链接。")
+              if updated != text:
+                  path.write_text(updated, encoding="utf-8")
+          print(f"已核对 {url}")
+          PY
+
+      - name: 仅在直链变化时更新文档
+        run: |
+          if git diff --quiet -- README.md docs/usage.md; then
+            echo "下载链接已是最新。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: 同步最新正式版的 Windows 下载链接" -- README.md docs/usage.md
+          git push origin HEAD:main
