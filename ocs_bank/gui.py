@@ -1,4 +1,5 @@
 """Windows desktop console for the read-only OCS question bank."""
+import http.client
 import json
 import queue
 import sys
@@ -6,12 +7,14 @@ import threading
 import time
 import tkinter as tk
 from tkinter import messagebox, ttk
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import ProxyHandler, build_opener
 
 from PIL import Image, ImageTk
 
-from .bank_server import BUNDLED_BANK, Bank, DEFAULT_PORT, SERVICE, VERSION, make_server, ocs_config, probe
+from .bank_server import (BUNDLED_BANK, Bank, DEFAULT_PORT, SERVICE, VERSION,
+                          make_server, ocs_config, probe, valid_health)
 from .ui import ASSETS, BG, BLUE, ERROR, FIELD, INK, LINE, MUTED, NAVY, WHITE
 from .ui import WINDOW_HEIGHT, WINDOW_WIDTH, Action, Panel, Theme, icon, surface
 
@@ -351,13 +354,13 @@ class App:
             nonlocal service_verified
             opener = build_opener(ProxyHandler({}))
             q = next(q for q in self.bank.questions if q["id"] == "53546")
-            with opener.open(f"http://127.0.0.1:{self.port}/health", timeout=3) as response:
-                try:
+            try:
+                with opener.open(f"http://127.0.0.1:{self.port}/health", timeout=3) as response:
                     health = json.load(response)
-                except ValueError as exc:
-                    raise UnrecognizedService("无法识别此端口的健康检查响应。") from exc
-            if not isinstance(health, dict) or health.get("service") != SERVICE:
-                raise UnrecognizedService("此端口运行的不是本题库服务。")
+            except (ValueError, http.client.HTTPException, HTTPError) as exc:
+                raise UnrecognizedService("无法识别此端口的健康检查响应。") from exc
+            if not valid_health(health):
+                raise UnrecognizedService("此端口未返回有效的题库服务状态。")
             service_verified = True
             params = urlencode({"title": q["question"], "type": q["type"]})
             with opener.open(f"http://127.0.0.1:{self.port}/search?{params}", timeout=3) as response:
@@ -372,7 +375,7 @@ class App:
             if self.state in EXTERNAL_STATES:
                 if isinstance(result, UnrecognizedService):
                     self.change_state("occupied")
-                elif isinstance(result, OSError):
+                elif isinstance(result, OSError) and not isinstance(result, HTTPError):
                     self.change_state("unreachable")
                 elif service_verified or not isinstance(result, Exception):
                     self.change_state("external")

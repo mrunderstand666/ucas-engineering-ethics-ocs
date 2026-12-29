@@ -1,5 +1,6 @@
 """Exercise connection checks across service changes."""
 import io
+import json
 import unittest
 from unittest.mock import patch
 
@@ -8,7 +9,8 @@ try:
 except ImportError:
     tk = None
 else:
-    from ocs_bank.gui import App, SERVICE
+    from ocs_bank.bank_server import SERVICE
+    from ocs_bank.gui import App
 
 
 @unittest.skipIf(tk is None, "Tkinter is not installed")
@@ -27,7 +29,7 @@ class CheckLifecycleTests(unittest.TestCase):
     def test_stale_result_does_not_finish_a_new_check(self):
         app = self.app
         with patch.object(app, "background") as background:
-            for state in ("running", "external"):
+            for state in ("running", "external", "occupied", "unreachable"):
                 with self.subTest(state=state):
                     app.change_state(state)
                     app.check_button.invoke()
@@ -49,13 +51,18 @@ class CheckLifecycleTests(unittest.TestCase):
         app = self.app
         app.change_state("external")
         with patch("ocs_bank.gui.build_opener") as opener, patch.object(app, "background") as bg:
-            for body in (b'{"service":"other"}', b'[]', b'not JSON'):
+            for body in (b'{"service":"other"}', b'[]', b'not JSON',
+                         json.dumps({"service": SERVICE, "status": "error", "questions": 150}).encode(),
+                         json.dumps({"service": SERVICE, "status": "ok", "questions": 0}).encode(),
+                         json.dumps({"service": SERVICE, "status": "ok"}).encode()):
                 with self.subTest(body=body):
+                    opener.return_value.open.reset_mock()
                     opener.return_value.open.return_value = io.BytesIO(body)
                     app.check_button.invoke()
                     work, done = bg.call_args.args
                     with self.assertRaises(ValueError) as failure:
                         work()
+                    opener.return_value.open.assert_called_once()
                     done(failure.exception)
                     self.assertEqual(app.banner.itemcget(app.status_title, "text"), "端口未提供题库服务")
                     self.assertEqual(app.check_button["state"], "normal")

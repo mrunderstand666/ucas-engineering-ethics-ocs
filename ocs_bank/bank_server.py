@@ -179,17 +179,19 @@ def resolve_bank(explicit=None):
     return BUNDLED_BANK
 
 
+def valid_health(health):
+    return (isinstance(health, dict) and health.get("service") == SERVICE
+            and health.get("status") == "ok" and type(health.get("questions")) is int
+            and health["questions"] > 0)
+
+
 def probe(port):
     try:
         with build_opener(ProxyHandler({})).open(f"http://127.0.0.1:{port}/health", timeout=1) as r:
             health = json.load(r)
     except (http.client.HTTPException, URLError, ValueError, OSError):
         return {}
-    if (not isinstance(health, dict) or health.get("service") != SERVICE
-            or health.get("status") != "ok" or type(health.get("questions")) is not int
-            or health["questions"] < 1):
-        return {}
-    return health
+    return health if valid_health(health) else {}
 
 
 def pause_on_error():
