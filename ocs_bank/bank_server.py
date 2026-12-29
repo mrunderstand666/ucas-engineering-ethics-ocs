@@ -12,7 +12,7 @@ from urllib.error import URLError
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import ProxyHandler, build_opener
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 SERVICE = "ucas-ethics-personal-bank"
 DEFAULT_PORT = 18651
 PACKAGE_DIR = Path(__file__).resolve().parent
