@@ -11,7 +11,8 @@ from urllib.request import ProxyHandler, build_opener
 
 from PIL import Image, ImageTk
 
-from .bank_server import BUNDLED_BANK, Bank, DEFAULT_PORT, SERVICE, VERSION, make_server, ocs_config, probe
+from .bank_server import BUNDLED_BANK, Bank, DEFAULT_PORT, SERVICE, VERSION
+from .bank_server import make_server, normalize, ocs_config, probe
 from .ui import ASSETS, BG, BLUE, ERROR, FIELD, INK, LINE, MUTED, NAVY, WHITE
 from .ui import Action, Panel, Theme, icon, surface
 
@@ -327,17 +328,26 @@ class App:
             return
         self.check_button.set_enabled(False)
         self.announce("正在检测本机连接和答案…")
+        external = self.state == "external"
         def work():
             opener = build_opener(ProxyHandler({}))
-            q = next(q for q in self.bank.questions if q["id"] == "53546")
             with opener.open(f"http://127.0.0.1:{self.port}/health", timeout=3) as response:
                 health = json.load(response)
             if health.get("service") != SERVICE:
                 raise ValueError("此端口运行的不是本题库服务。")
+            # Sample selection is local. Only the HTTP request should count as a query.
+            q = next((item for item in self.bank.questions if item["answer"].strip()
+                      and Bank.search(self.bank, item["question"], item["type"])["results"]), None)
+            if q is None:
+                return "已连接题库，内置题库没有可用的测试题，答案未验证。"
             params = urlencode({"title": q["question"], "type": q["type"]})
             with opener.open(f"http://127.0.0.1:{self.port}/search?{params}", timeout=3) as response:
                 result = json.load(response)
-            if not any(r["id"] == q["id"] and r["answer"] == q["answer"] for r in result["results"]):
+            if external and result["code"] == 0 and result["results"] == []:
+                return "已连接外部题库，未匹配到测试题，答案未验证。"
+            # External banks can number the same question differently.
+            if not any(r["answer"] == q["answer"] and (external or r["id"] == q["id"])
+                       and normalize(r["question"]) == normalize(q["question"]) for r in result["results"]):
                 raise ValueError("接口已连接，但测试题的答案不匹配。")
             return f"连接正常：{health['questions']} 道题可读取，测试答案正确。"
         def done(result):
