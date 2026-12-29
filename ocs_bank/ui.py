@@ -7,6 +7,8 @@ from PIL import Image, ImageDraw, ImageTk
 
 
 ASSETS = Path(__file__).resolve().parent / "assets"
+WINDOW_WIDTH = 824
+WINDOW_HEIGHT = 620
 BG = "#F3F6FB"
 WHITE = "#FFFFFF"
 INK = "#0D1C3B"
@@ -107,8 +109,8 @@ def surface(size, color, border=None, radius=10, square_top=False, artwork=None)
 class Theme:
     def __init__(self, root):
         scale = root.winfo_fpixels("1i") / 96
-        self.scale = min(round(scale * 100) / 100, (root.winfo_screenheight() - 110) / 620,
-                         (root.winfo_screenwidth() - 30) / 780)
+        self.scale = min(round(scale * 100) / 100, (root.winfo_screenheight() - 110) / WINDOW_HEIGHT,
+                         (root.winfo_screenwidth() - 30) / WINDOW_WIDTH)
 
     def px(self, value):
         return round(self.scale * value)
