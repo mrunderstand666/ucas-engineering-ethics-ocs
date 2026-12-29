@@ -13,7 +13,7 @@ from PIL import Image, ImageTk
 
 from .bank_server import BUNDLED_BANK, Bank, DEFAULT_PORT, SERVICE, VERSION, make_server, ocs_config, probe
 from .ui import ASSETS, BG, BLUE, ERROR, FIELD, INK, LINE, MUTED, NAVY, WHITE
-from .ui import Action, Panel, Theme, icon, surface
+from .ui import WINDOW_HEIGHT, WINDOW_WIDTH, Action, Panel, Theme, icon, surface
 
 
 TITLE = "OCS 本地题库"
@@ -53,7 +53,7 @@ class App:
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.icon = ImageTk.PhotoImage(icon("brand", p(32)), master=root)
         root.iconphoto(True, self.icon)
-        root.geometry(f"{p(824)}x{p(620)}")
+        root.geometry(f"{p(WINDOW_WIDTH)}x{p(WINDOW_HEIGHT)}")
         self.build()
         root.minsize(p(720), p(604))
         root.after(80, self.drain)
